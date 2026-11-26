@@ -24,6 +24,10 @@ from src.grid_generator import (
 )
 from src.interpolation import bilinear_interpolate
 from src.laplace_model import run_regional_mapping
+from src.location_trace import (
+    build_location_calculation_trace,
+    format_step_by_step_sections,
+)
 from src.visualization import plot_kebumen_contour
 
 LOCATION_RESULT_COLUMNS = [
@@ -162,7 +166,18 @@ def _load_cache_from_dir(cache_dir: Path) -> dict[str, Any] | None:
             is_utm=True,
         )
 
-    return {"meta": meta, "solved_grids": solved_grids}
+    has_sys = all(k in npz.files for k in ("A", "b", "unknown_coords"))
+    A_arr = npz["A"] if has_sys else None
+    b_arr = npz["b"] if has_sys else None
+    unk_coords = npz["unknown_coords"] if has_sys else None
+
+    return {
+        "meta": meta,
+        "solved_grids": solved_grids,
+        "A": A_arr,
+        "b": b_arr,
+        "unknown_coords": unk_coords,
+    }
 
 
 def load_or_run_regional_solution(
@@ -235,8 +250,15 @@ def load_or_run_regional_solution(
         if loaded is None:
             continue
         meta = loaded["meta"]
+        s_metrics = meta.get("solver_metrics")
+        has_metrics = isinstance(s_metrics, dict) and all(
+            k in s_metrics for k in ("gauss", "lu", "gauss_seidel")
+        )
+        has_system = loaded.get("A") is not None and loaded.get("b") is not None and loaded.get("unknown_coords") is not None
         if (
-            meta.get("scenario_time") == desired_time
+            has_metrics
+            and has_system
+            and meta.get("scenario_time") == desired_time
             and meta.get("fetched_at") == fetched_at
             and abs(float(meta.get("cell_size_m", -1)) - float(cell_size_m)) < 1e-6
             and bool(meta.get("is_synthetic")) == expected_synth
@@ -250,9 +272,15 @@ def load_or_run_regional_solution(
                 "villages_df": df_villages,
                 "scenario_df": scen_df,
                 "solved_grids": loaded["solved_grids"],
+                "A": loaded["A"],
+                "b": loaded["b"],
+                "unknown_coords": loaded["unknown_coords"],
+                "tol": float(tol),
+                "max_iter": int(max_iter),
                 "gauss_residual": float(meta["gauss_residual"]),
                 "gs_iterations": meta.get("gs_iterations"),
                 "all_converged": bool(meta.get("all_converged", True)),
+                "solver_metrics": s_metrics,
             }
 
     # Tidak ada cache cocok -> jalankan model regional sekali dan simpan cache
@@ -273,6 +301,22 @@ def load_or_run_regional_solution(
     gs_res = reg_res["methods"]["gauss_seidel"]["result"]
     gauss_res = reg_res["methods"]["gauss"]["result"]
     lu_res = reg_res["methods"]["lu"]["result"]
+    solver_metrics = {
+        m_name: {
+            "time_s": float(info["time_median_s"]),
+            "residual_inf": float(info["result"].residual_inf),
+            "ea": float(info["Ea"]),
+            "er_pct": float(info["Er"] * 100.0),
+            "iterations": int(info["result"].iterations) if info["result"].iterations is not None else None,
+            "converged": bool(info["result"].converged),
+        }
+        for m_name, info in reg_res["methods"].items()
+    }
+    inv_map = reg_res["inverse_map"]
+    unk_coords = np.array(
+        [inv_map[k] for k in range(reg_res["b"].shape[0])],
+        dtype=np.int32,
+    )
 
     return {
         "reused_cache": False,
@@ -283,9 +327,15 @@ def load_or_run_regional_solution(
         "villages_df": df_villages,
         "scenario_df": reg_res["scenario_df"],
         "solved_grids": reg_res["solved_grids"],
+        "A": reg_res["A"],
+        "b": reg_res["b"],
+        "unknown_coords": unk_coords,
+        "tol": float(tol),
+        "max_iter": int(max_iter),
         "gauss_residual": float(gauss_res.residual_inf),
         "gs_iterations": gs_res.iterations,
         "all_converged": bool(gauss_res.converged and lu_res.converged and gs_res.converged),
+        "solver_metrics": solver_metrics,
     }
 
 
@@ -409,11 +459,16 @@ def locate_by_village(
     }
     slug = _slugify(f"{village_name}_{district_name}")
     csv_path = _save_location_csv(record, slug, out_dir)
+    calc_trace = build_location_calculation_trace(x_utm, y_utm, bundle)
     return {
         "mode": "village",
         "adm4": adm4,
+        "x_utm": x_utm,
+        "y_utm": y_utm,
         "record": record,
         "gs_iterations": bundle["gs_iterations"],
+        "solver_metrics": bundle["solver_metrics"],
+        "calc_trace": calc_trace,
         "reused_cache": bundle["reused_cache"],
         "is_synthetic": bundle["is_synthetic"],
         "csv_path": csv_path,
@@ -450,11 +505,16 @@ def locate_by_coordinate(
     }
     slug = _slugify(f"coord_{lat:.4f}_{lon:.4f}")
     csv_path = _save_location_csv(record, slug, out_dir)
+    calc_trace = build_location_calculation_trace(x_utm, y_utm, bundle)
     return {
         "mode": "coordinate",
         "adm4": None,
+        "x_utm": x_utm,
+        "y_utm": y_utm,
         "record": record,
         "gs_iterations": bundle["gs_iterations"],
+        "solver_metrics": bundle["solver_metrics"],
+        "calc_trace": calc_trace,
         "reused_cache": bundle["reused_cache"],
         "is_synthetic": bundle["is_synthetic"],
         "csv_path": csv_path,
@@ -590,70 +650,145 @@ def locate_by_district(
                 "temp_max_c": t_gauss,
             }
 
+    calc_trace = build_location_calculation_trace(rep_x, rep_y, bundle)
     return {
         "mode": "district",
         "adm4": None,
         "district_name": canonical_name,
         "rep_source": rep_source,
+        "x_utm": rep_x,
+        "y_utm": rep_y,
         "record": record,
         "distribution": dist_summary,
         "distribution_csv_path": dist_csv_path,
         "distribution_plot_path": dist_plot_path,
         "gs_iterations": bundle["gs_iterations"],
+        "solver_metrics": bundle["solver_metrics"],
+        "calc_trace": calc_trace,
         "reused_cache": bundle["reused_cache"],
         "is_synthetic": bundle["is_synthetic"],
         "csv_path": csv_path,
     }
 
 
+def _fmt_pairwise_diff(label: str, val_a: float, val_b: float) -> str:
+    """Memformat perbandingan selisih dua metode secara bertanda, absolut, dan persen."""
+    diff = val_a - val_b
+    abs_diff = abs(diff)
+    denom = max(abs(val_a), abs(val_b), 1e-12)
+    pct_diff = (abs_diff / denom) * 100.0
+    return (
+        f"  {label:<32}: {diff:+.3e} °C  "
+        f"(|Delta| = {abs_diff:.3e} °C | Selisih Rel = {pct_diff:.3e} %)"
+    )
+
+
 def format_location_result(res: dict[str, Any]) -> str:
-    """Memformat hasil Location Search sesuai tata letak PRD Bagian 13.3."""
+    """Memformat langkah penyelesaian numerik runtut dan hasil akhir Location Search."""
     r = res["record"]
     anchor_val = r["t_bmkg_anchor"]
     has_anchor = anchor_val is not None and not (isinstance(anchor_val, float) and np.isnan(anchor_val))
     conv_str = "SUCCESS" if r["converged"] else "FAILED"
     gs_iter = res.get("gs_iterations")
-    gs_iter_str = f"   (iterasi: {gs_iter})" if gs_iter is not None else ""
+    metrics = res.get("solver_metrics") or {}
+
+    t_gauss = float(r["t_gauss"])
+    t_lu = float(r["t_lu"])
+    t_seidel = float(r["t_seidel"])
+
+    def _fmt_row(label: str, temp_val: float, key: str, note: str) -> str:
+        m = metrics.get(key) or {}
+        er_pct = m.get("er_pct")
+        er_str = f"{float(er_pct):.3e} %" if er_pct is not None else "-"
+        res_val = m.get("residual_inf")
+        if res_val is None and key == "gauss":
+            res_val = r["residual"]
+        res_str = f"{float(res_val):.3e}" if res_val is not None else "-"
+        t_s = m.get("time_s")
+        time_str = f"{float(t_s) * 1000.0:.2f} ms" if t_s is not None else "-"
+        return (
+            f" {label:<14} | {temp_val:>21.15f} | {er_str:<13} | "
+            f"{res_str:<10} | {time_str:>9} | {note}"
+        )
+
+    width = 92
+    sep_eq = "=" * width
+    sep_dash = "-" * width
+
+    x_utm = res.get("x_utm")
+    y_utm = res.get("y_utm")
+    coord_utm_txt = (
+        f"  (UTM 49S: {float(x_utm):.1f} m, {float(y_utm):.1f} m)"
+        if x_utm is not None and y_utm is not None
+        else ""
+    )
 
     lines = [
-        "=" * 60,
-        "              KELANA - LOCATION RESULT",
-        "=" * 60,
-        "LOCATION INFORMATION",
-        f" Village / District : {r['village']} / {r['district']}",
-        f" Regency / Province : {'SYNTHETIC Kebumen' if res['is_synthetic'] else 'Kabupaten Kebumen'} / Jawa Tengah",
-        "COORDINATES",
-        f" Latitude / Longitude : {r['lat']:.6f}, {r['lon']:.6f}",
-        "TEMPERATURE ESTIMATION",
-        f" Estimated Temperature  : {r['t_gauss']:.2f} °C",
+        sep_eq,
+        "KELANA - LOCATION RESULT & LANGKAH PENYELESAIAN NUMERIK".center(width),
+        sep_eq,
+        "INFORMASI LOKASI",
+        f"  Desa / Kecamatan        : {r['village']} / {r['district']}",
+        f"  Kabupaten / Provinsi    : {'SYNTHETIC Kebumen' if res['is_synthetic'] else 'Kabupaten Kebumen'} / Jawa Tengah",
+        f"  Koordinat (Lat, Lon)    : {r['lat']:.6f}, {r['lon']:.6f}{coord_utm_txt}",
+        f"  Waktu Prakiraan BMKG    : {r['forecast_time']} WIB",
+        "",
     ]
-    if has_anchor:
-        lines.append(f" BMKG Forecast (anchor) : {float(anchor_val):.2f} °C")
+
+    calc_trace = res.get("calc_trace")
+    if calc_trace is not None:
+        lines.extend(format_step_by_step_sections(calc_trace, metrics, width=width))
+        lines.append("")
+
+    gs_note = f"{gs_iter} iter" if gs_iter is not None else "Iteratif"
     lines.extend(
         [
-            f" Forecast Time          : {r['forecast_time']} WIB",
-            " Model                  : 2D Laplace Equation (regional)",
-            f" Interpolation          : {r['interp']}",
-            "NUMERICAL METHOD",
-            f" Main Method   (Gauss)  : {r['t_gauss']:.4f} °C",
-            f" LU Doolittle           : {r['t_lu']:.4f} °C",
-            f" Gauss-Seidel           : {r['t_seidel']:.4f} °C{gs_iter_str}",
-            "VALIDATION",
-            f" Numerical Residual     : {r['residual']:.3e}",
-            f" Convergence            : {conv_str}",
+            sep_eq,
+            "[TAHAP 4] HASIL AKHIR, GALAT, WAKTU & SELISIH KETIGA METODE".center(width),
+            sep_eq,
+            "RINGKASAN ESTIMASI",
+            f"  Estimated Temperature   : {t_gauss:.2f} °C  (Metode Utama: Eliminasi Gauss)",
+        ]
+    )
+    if has_anchor:
+        lines.append(f"  BMKG Forecast (anchor)  : {float(anchor_val):.2f} °C")
+    lines.extend(
+        [
+            "  Model                   : 2D Laplace Equation (regional)",
+            f"  Interpolation           : {r['interp']}",
+            f"  Status Konvergensi      : {conv_str} (Iterasi Gauss-Seidel: {gs_iter if gs_iter is not None else '-'})",
+            "",
+            "TABEL HASIL AKHIR TIAP METODE (PRESISI PENUH 15 DESIMAL)",
+            sep_dash,
+            f" {'Metode':<14} | {'Hasil Akhir Suhu (°C)':<21} | {'Galat Rel (%)':<13} | {'Residual':<10} | {'Waktu':>9} | {'Ket.'}",
+            sep_dash,
+            _fmt_row("Gauss (Utama)", t_gauss, "gauss", "Langsung"),
+            _fmt_row("LU Doolittle", t_lu, "lu", "Langsung"),
+            _fmt_row("Gauss-Seidel", t_seidel, "gauss_seidel", gs_note),
+            sep_dash,
+            "",
+            "PERBANDINGAN SELISIH HASIL AKHIR ANTAR-METODE",
+            _fmt_pairwise_diff("1. Gauss vs LU Doolittle", t_gauss, t_lu),
+            _fmt_pairwise_diff("2. Gauss vs Gauss-Seidel", t_gauss, t_seidel),
+            _fmt_pairwise_diff("3. LU Doolittle vs Gauss-Seidel", t_lu, t_seidel),
+            "  Catatan : - Gauss dan LU Doolittle sama-sama metode langsung 64-bit, sehingga",
+            "              selisihnya berada pada batas presisi mesin (~0 s.d. 1e-14 °C).",
+            "            - Gauss-Seidel berhenti iteratif pada toleransi 1e-6, sehingga muncul",
+            "              selisih riil terhadap metode langsung pada digit desimal ke-8 s.d. ke-15.",
         ]
     )
     if res.get("distribution") is not None:
         d = res["distribution"]
         lines.extend(
             [
-                "DISTRICT DISTRIBUTION",
-                f" Nodes / Anchors        : {d['node_count']} simpul ({d['anchor_count']} anchor)",
-                f" Min / Mean / Max       : {d['temp_min_c']:.2f} / {d['temp_mean_c']:.2f} / {d['temp_max_c']:.2f} °C",
+                "",
+                "DISTRIBUSI SUHU KECAMATAN",
+                f"  Simpul / Anchor         : {d['node_count']} simpul ({d['anchor_count']} anchor)",
+                f"  Min / Mean / Max        : {d['temp_min_c']:.2f} / {d['temp_mean_c']:.2f} / {d['temp_max_c']:.2f} °C",
             ]
         )
 
-    lines.append("OTHER BMKG INFORMATION (Data BMKG, bukan hasil estimasi Laplace)")
+    lines.extend(["", "OTHER BMKG INFORMATION (Data BMKG, bukan hasil estimasi Laplace)"])
     hu = r.get("bmkg_humidity")
     ws = r.get("bmkg_wind_speed")
     wd = r.get("bmkg_wind_dir")
@@ -666,13 +801,13 @@ def format_location_result(res: dict[str, Any]) -> str:
     )
     if has_extra:
         lines.append(
-            f" Kelembapan: {hu if pd.notna(hu) else '-'}% | Angin: {ws if pd.notna(ws) else '-'} ({wd or '-'}) | "
+            f"  Kelembapan: {hu if pd.notna(hu) else '-'}% | Angin: {ws if pd.notna(ws) else '-'} ({wd or '-'}) | "
             f"Hujan: {rain if pd.notna(rain) else '-'} | Awan: {cloud if pd.notna(cloud) else '-'}% | {desc or '-'}"
         )
     else:
-        lines.append(" Tidak tersedia untuk titik non-stasiun/non-anchor.")
+        lines.append("  Tidak tersedia untuk titik non-stasiun/non-anchor.")
 
-    lines.append("=" * 60)
+    lines.append(sep_eq)
     lines.append(f"[OK] Result saved: {res['csv_path']}")
     if res.get("distribution_csv_path"):
         lines.append(f"[OK] District distribution CSV: {res['distribution_csv_path']}")

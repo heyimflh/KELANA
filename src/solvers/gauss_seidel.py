@@ -2,6 +2,7 @@
 
 import math
 import time
+from typing import Any
 
 import numpy as np
 
@@ -21,6 +22,7 @@ def gauss_seidel(
     residual_tol: float = config.GS_RESIDUAL_TOL,
     max_iter: int = config.GS_MAX_ITER,
     pivot_eps: float = config.PIVOT_EPS,
+    trace_target: int | None = None,
 ) -> SolverResult:
     """Menyelesaikan A·x = b secara iteratif dengan metode Gauss-Seidel.
 
@@ -31,6 +33,11 @@ def gauss_seidel(
     n = A_copy.shape[0]
     if max_iter < 1:
         raise ValueError("max_iter harus bernilai minimal 1.")
+
+    trace_enabled = trace_target is not None
+    t_idx = int(trace_target) if trace_enabled else -1
+    if trace_enabled and not (0 <= t_idx < n):
+        raise ValueError(f"trace_target={t_idx} di luar rentang [0, {n - 1}].")
 
     diag = np.diag(A_copy)
     if np.any(np.abs(diag) < pivot_eps):
@@ -68,6 +75,19 @@ def gauss_seidel(
     inv_d_list: list[float] = inv_diag.tolist()
     x_list: list[float] = x_init.tolist()
 
+    trace_history: list[dict[str, Any]] = []
+    if trace_enabled:
+        trace_history.append(
+            {
+                "iter": 0,
+                "x_target": float(x_list[t_idx]),
+                "delta_target": 0.0,
+                "rel_error": float("inf"),
+                "residual_inf": None,
+                "status": "Tebakan awal",
+            }
+        )
+
     t_start = time.perf_counter()
     converged = False
     rel_error = float("inf")
@@ -78,6 +98,7 @@ def gauss_seidel(
     for k in range(1, max_iter + 1):
         max_diff = 0.0
         max_x = 0.0
+        prev_target = x_list[t_idx] if trace_enabled else 0.0
         for i in range(n):
             old_xi = x_list[i]
             off_sum = 0.0
@@ -101,22 +122,73 @@ def gauss_seidel(
         if diverged:
             converged = False
             residual_inf = float("inf")
+            if trace_enabled:
+                trace_history.append(
+                    {
+                        "iter": k,
+                        "x_target": float(x_list[t_idx]),
+                        "delta_target": float("inf"),
+                        "rel_error": float("inf"),
+                        "residual_inf": float("inf"),
+                        "status": "Divergen",
+                    }
+                )
             break
 
         x_norm = max_x if max_x > 1e-12 else 1e-12
         rel_error = max_diff / x_norm
 
+        checked_res: float | None = None
         if rel_error < tol:
             x_arr = np.array(x_list, dtype=float)
             residual_inf = compute_residual_inf(A_copy, x_arr, b_copy)
+            checked_res = float(residual_inf)
             if residual_inf < residual_tol:
                 converged = True
-                break
+
+        if trace_enabled:
+            cur_target = float(x_list[t_idx])
+            trace_history.append(
+                {
+                    "iter": k,
+                    "x_target": cur_target,
+                    "delta_target": abs(cur_target - prev_target),
+                    "rel_error": float(rel_error),
+                    "residual_inf": checked_res,
+                    "status": "KONVERGEN" if converged else ("Cek residual" if checked_res is not None else "Iterasi"),
+                }
+            )
+
+        if converged:
+            break
 
     elapsed = time.perf_counter() - t_start
     x = np.array(x_list, dtype=float)
     if not converged and np.all(np.isfinite(x)):
         residual_inf = compute_residual_inf(A_copy, x, b_copy)
+
+    meta: dict[str, Any] = {
+        "tol": tol,
+        "residual_tol": residual_tol,
+        "max_iter": max_iter,
+        "last_rel_error": rel_error,
+        "weakly_diagonally_dominant": is_weakly_dd,
+        "strictly_diagonally_dominant": is_strictly_dd,
+    }
+    if trace_enabled:
+        meta["trace"] = {
+            "n": n,
+            "target_idx": t_idx,
+            "diag_target": float(diag[t_idx]),
+            "rhs_target": float(b_copy[t_idx]),
+            "target_neighbors": [(c, float(val)) for c, val in row_pairs[t_idx]],
+            "x0_target": float(x_init[t_idx]),
+            "tol": float(tol),
+            "residual_tol": float(residual_tol),
+            "is_weakly_dd": is_weakly_dd,
+            "is_strictly_dd": is_strictly_dd,
+            "history": trace_history,
+        }
 
     return SolverResult(
         x=x,
@@ -125,12 +197,5 @@ def gauss_seidel(
         iterations=iterations_done,
         converged=converged,
         residual_inf=residual_inf,
-        meta={
-            "tol": tol,
-            "residual_tol": residual_tol,
-            "max_iter": max_iter,
-            "last_rel_error": rel_error,
-            "weakly_diagonally_dominant": is_weakly_dd,
-            "strictly_diagonally_dominant": is_strictly_dd,
-        },
+        meta=meta,
     )

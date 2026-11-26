@@ -443,6 +443,9 @@ def run_regional_mapping(
             method_results=method_results,
             scenario_csv_path=temp_out,
             villages_csv_path=vill_out,
+            A=A,
+            b=b,
+            inverse_map=inverse_map,
         )
 
     if make_plot and out_plot_dir is not None:
@@ -493,9 +496,16 @@ def _save_regional_cache(
     method_results: dict[str, dict[str, Any]],
     scenario_csv_path: Path,
     villages_csv_path: Path,
+    A: np.ndarray,
+    b: np.ndarray,
+    inverse_map: dict[int, tuple[int, int]],
 ) -> None:
     """Menyimpan cache hasil regional agar Location Search dapat memakainya ulang < 3 detik."""
     gauss_grid = solved_grids["gauss"]
+    unknown_coords = np.array(
+        [inverse_map[k] for k in range(b.shape[0])],
+        dtype=np.int32,
+    )
     np.savez_compressed(
         cache_dir / "regional_solution_cache.npz",
         x_coords=gauss_grid.x_coords,
@@ -508,10 +518,24 @@ def _save_regional_cache(
         values_gauss_seidel=solved_grids["gauss_seidel"].values,
         lat=gauss_grid.lat if gauss_grid.lat is not None else np.array([]),
         lon=gauss_grid.lon if gauss_grid.lon is not None else np.array([]),
+        A=A,
+        b=b,
+        unknown_coords=unknown_coords,
     )
     gs_res = method_results["gauss_seidel"]["result"]
     gauss_res = method_results["gauss"]["result"]
     lu_res = method_results["lu"]["result"]
+    solver_metrics = {
+        m_name: {
+            "time_s": float(info["time_median_s"]),
+            "residual_inf": float(info["result"].residual_inf),
+            "ea": float(info["Ea"]),
+            "er_pct": float(info["Er"] * 100.0),
+            "iterations": int(info["result"].iterations) if info["result"].iterations is not None else None,
+            "converged": bool(info["result"].converged),
+        }
+        for m_name, info in method_results.items()
+    }
     meta = {
         "scenario_time": scenario_time,
         "fetched_at": fetched_at,
@@ -525,6 +549,7 @@ def _save_regional_cache(
         "gs_iterations": int(gs_res.iterations) if gs_res.iterations is not None else None,
         "gs_converged": bool(gs_res.converged),
         "all_converged": bool(gauss_res.converged and lu_res.converged and gs_res.converged),
+        "solver_metrics": solver_metrics,
     }
     (cache_dir / "regional_meta.json").write_text(
         json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8"

@@ -8,6 +8,7 @@ import pytest
 from src.location_service import (
     LOCATION_RESULT_COLUMNS,
     OutsideStudyAreaError,
+    format_location_result,
     load_or_run_regional_solution,
     locate_by_coordinate,
     locate_by_district,
@@ -70,6 +71,22 @@ def test_location_search_village_coord_district_and_cache(tmp_path):
     assert list(df_v.columns) == LOCATION_RESULT_COLUMNS
     assert pd.notna(res_v["record"]["t_bmkg_anchor"])
     assert pd.notna(res_v["record"]["t_gauss"])
+    assert set(res_v["solver_metrics"].keys()) == {"gauss", "lu", "gauss_seidel"}
+    assert res_v["calc_trace"] is not None
+    rendered = format_location_result(res_v)
+    for marker in (
+        "[TAHAP 1]",
+        "[TAHAP 2A]",
+        "[TAHAP 2B]",
+        "[TAHAP 2C]",
+        "[TAHAP 3]",
+        "[TAHAP 4]",
+        "PERBANDINGAN SELISIH HASIL AKHIR ANTAR-METODE",
+        "Galat Rel (%)",
+        "ms",
+    ):
+        assert marker in rendered
+    assert rendered.index("[TAHAP 2C]") < rendered.index("[TAHAP 4]")
 
     # 2. Koordinat di dalam poligon vs di luar poligon
     res_c = locate_by_coordinate(-7.67, 109.66, bundle2, out_dir=tmp_path)
