@@ -1,8 +1,8 @@
-numpy
-pandas
-requests
-matplotlib
-pyproj
-geopandas
-shapely
-pytest
+numpy==2.5.5
+pandas==3.1.1
+requests==2.34.2
+matplotlib==3.11.2
+pyproj==3.8.0
+geopandas==1.2.0
+shapely==2.2.0
+pytest==9.2.0
