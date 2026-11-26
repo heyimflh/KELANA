@@ -16,6 +16,7 @@ from src.data_fetcher import (
     validate_adm4_csv,
 )
 from src.data_processor import process_snapshot
+from src.evaluation import run_benchmark, run_compare
 from src.laplace_model import run_laplace_1d_comparison, run_regional_mapping
 
 
@@ -230,6 +231,119 @@ def handle_map(args: argparse.Namespace) -> int:
     return config.EXIT_SUCCESS
 
 
+def handle_compare(args: argparse.Namespace) -> int:
+    """Membandingkan tiga solver pada satu grid (kanonik atau regional)."""
+    out_dir: Path = args.out or config.RESULTS_DIR
+    try:
+        res = run_compare(
+            config_name=args.config_type,
+            grid_n=args.grid,
+            cell_size_m=args.cell_size,
+            bc=args.bc,
+            snapshot_path=args.snapshot,
+            geojson_path=args.geojson or config.KECAMATAN_GEOJSON,
+            target_time=args.target_time,
+            step=args.step,
+            repeats=args.repeats,
+            tol=args.tol,
+            max_iter=args.max_iter,
+            out_csv_dir=out_dir / "csv",
+            out_plot_dir=out_dir / "plots",
+            make_plot=not args.no_plot,
+        )
+    except FileNotFoundError as exc:
+        print(
+            f"[GAGAL] Berkas data tidak ditemukan: {exc}. "
+            "Sertakan --snapshot/--geojson atau gunakan --bc synthetic untuk kanonik.",
+            file=sys.stderr,
+        )
+        return config.EXIT_EMPTY_OR_INVALID_DATA
+    except ValueError as exc:
+        print(f"[GAGAL] Parameter atau model tidak valid: {exc}", file=sys.stderr)
+        return config.EXIT_INVALID_ARGS
+
+    print("=" * 78)
+    print(f"KELANA — PERBANDINGAN METODE ({args.config_type.upper()} | n={res['unknowns']})")
+    print("=" * 78)
+    print(f"Skenario : {res['scenario']}")
+    print(
+        f"{'Metode':<14} {'Median (ms)':<13} {'Iter':<8} {'Conv':<7} {'Ea':<11} {'Er':<11} {'Residual'}"
+    )
+    print("-" * 78)
+    for _, row in res["df"].iterrows():
+        iter_s = "-" if pd_isna(row["iterations"]) else str(int(row["iterations"]))
+        print(
+            f"{row['method']:<14} "
+            f"{row['time_median_s'] * 1000.0:<13.4f} "
+            f"{iter_s:<8} "
+            f"{str(bool(row['converged'])):<7} "
+            f"{row['Ea']:<11.2e} "
+            f"{row['Er']:<11.2e} "
+            f"{row['residual_inf']:.2e}"
+        )
+    print("-" * 78)
+    for k, v in res["pairwise"].items():
+        print(f"Selisih {k:<24}: {v:.2e}")
+    print(f"CSV      : {res['csv_path']}")
+    if res["plot_path"]:
+        print(f"Grafik   : {res['plot_path']}")
+    print("=" * 78)
+    all_conv = bool(res["df"]["converged"].all())
+    return config.EXIT_SUCCESS if all_conv else config.EXIT_NUMERICAL_FAILURE
+
+
+def pd_isna(val: object) -> bool:
+    """Memeriksa NaN tanpa mengimpor pandas di level modul CLI."""
+    try:
+        return val is None or (isinstance(val, float) and np.isnan(val))
+    except TypeError:
+        return False
+
+
+def handle_benchmark(args: argparse.Namespace) -> int:
+    """Menjalankan benchmark ukuran n, regional h, kekokohan, dan pemakaian ulang LU."""
+    out_dir: Path = args.out or config.RESULTS_DIR
+    try:
+        res = run_benchmark(
+            include_trend=not args.no_trend,
+            include_robustness=not args.no_robustness,
+            snapshot_path=args.snapshot,
+            geojson_path=args.geojson,
+            repeats=args.repeats,
+            tol=args.tol,
+            max_iter=args.max_iter,
+            out_csv_dir=out_dir / "csv",
+            out_plot_dir=out_dir / "plots",
+            make_plot=not args.no_plot,
+        )
+    except Exception as exc:
+        print(f"[GAGAL] Benchmark gagal: {exc}", file=sys.stderr)
+        return config.EXIT_NUMERICAL_FAILURE
+
+    df = res["df"]
+    print("=" * 78)
+    print("KELANA — BENCHMARK & UJI KEKOKOHAN")
+    print("=" * 78)
+    print(f"Total baris eksperimen : {len(df)}")
+    print(f"Eksperimen regional    : {'Ya' if res['has_regional'] else 'Tidak (snapshot/geojson belum tersedia)'}")
+    print(f"Gauss-Seidel 100% conv : {res['all_gs_converged']}")
+    print("-" * 78)
+    canon = df[(df["config"] == "canonical") & (df["scenario"] == "synthetic_harmonic")]
+    for _, row in canon.iterrows():
+        iter_s = "-" if pd_isna(row["iterations"]) else str(int(row["iterations"]))
+        print(
+            f"N={int(row['grid_n_or_h']):<3} (n={int(row['unknowns']):<4}) | "
+            f"{row['method']:<13} | med={row['time_median_s']*1000.0:8.3f} ms | "
+            f"iter={iter_s:<6} | Ea={row['Ea']:.2e} | R={row['residual_inf']:.2e}"
+        )
+    print("-" * 78)
+    print(f"CSV      : {res['csv_path']}")
+    if res["plot_path"]:
+        print(f"Grafik   : {res['plot_path']}")
+    print("=" * 78)
+    return config.EXIT_SUCCESS if res["all_gs_converged"] else config.EXIT_NUMERICAL_FAILURE
+
+
 def build_parser() -> argparse.ArgumentParser:
     """Membangun parser argumen CLI sesuai PRD Bagian 13.4 dan 13.5."""
     common = argparse.ArgumentParser(add_help=False)
@@ -275,6 +389,15 @@ def build_parser() -> argparse.ArgumentParser:
     p_map.add_argument("--geojson", type=Path, default=None, help="Path berkas kebumen_kecamatan.geojson")
     p_map.add_argument("--adm4", type=Path, default=None, help="Path berkas kebumen_adm4.csv opsional")
 
+    p_cmp = subparsers.add_parser("compare", parents=[common], help="Perbandingan tiga metode pada satu grid")
+    p_cmp.add_argument("--config", dest="config_type", choices=["canonical", "regional"], default="canonical", help="Konfigurasi model")
+    p_cmp.add_argument("--geojson", type=Path, default=None, help="Path berkas kebumen_kecamatan.geojson")
+
+    p_bench = subparsers.add_parser("benchmark", parents=[common], help="Benchmark ukuran n, regional h, dan kekokohan")
+    p_bench.add_argument("--geojson", type=Path, default=None, help="Path berkas kebumen_kecamatan.geojson")
+    p_bench.add_argument("--no-trend", action="store_true", help="Hanya jalankan ukuran wajib 3,5,7,10")
+    p_bench.add_argument("--no-robustness", action="store_true", help="Lewati uji kekokohan")
+
     return parser
 
 
@@ -297,6 +420,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         return handle_process(args)
     if args.command == "map":
         return handle_map(args)
+    if args.command == "compare":
+        return handle_compare(args)
+    if args.command == "benchmark":
+        return handle_benchmark(args)
 
     parser.print_help()
     return config.EXIT_INVALID_ARGS

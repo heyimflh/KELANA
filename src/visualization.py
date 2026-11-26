@@ -133,3 +133,96 @@ def plot_kebumen_contour(
     fig.savefig(out_path, dpi=config.CONTOUR_DPI, bbox_inches="tight")
     plt.close(fig)
     return out_path
+
+
+def plot_performance_comparison(
+    comparison_df: Any,
+    out_path: Path,
+    config_filter: str = "canonical",
+) -> Path:
+    """Membuat grafik performance_plots.png: waktu vs n, iterasi vs n, dan galat vs n."""
+    import pandas as pd
+
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    df = comparison_df.copy()
+    if not df.empty and "config" in df.columns:
+        subset = df[(df["config"] == config_filter) & (~df["scenario"].astype(str).str.startswith("robustness_"))]
+        if subset.empty:
+            subset = df[~df["scenario"].astype(str).str.startswith("robustness_")]
+    else:
+        subset = df
+
+    fig, axes = plt.subplots(1, 3, figsize=(15, 4.8))
+    method_styles = {
+        "gauss": ("Gauss Elimination", "o", "-"),
+        "lu": ("LU Doolittle", "s", "--"),
+        "gauss_seidel": ("Gauss-Seidel", "^", "-."),
+    }
+
+    # Panel 1: Waktu median vs unknowns (n)
+    ax1 = axes[0]
+    for method, (label, marker, ls) in method_styles.items():
+        m_df = subset[subset["method"] == method].sort_values("unknowns")
+        if m_df.empty:
+            continue
+        ax1.plot(
+            m_df["unknowns"],
+            m_df["time_median_s"] * 1000.0,
+            marker=marker,
+            linestyle=ls,
+            label=label,
+        )
+    ax1.set_title("Waktu Komputasi Median vs n")
+    ax1.set_xlabel("Jumlah Unknown (n)")
+    ax1.set_ylabel("Waktu Solve (ms)")
+    ax1.set_yscale("log")
+    ax1.grid(True, linestyle=":", alpha=0.6)
+    ax1.legend(fontsize=8)
+
+    # Panel 2: Iterasi Gauss-Seidel vs unknowns (n)
+    ax2 = axes[1]
+    gs_df = subset[subset["method"] == "gauss_seidel"].sort_values("unknowns")
+    if not gs_df.empty and gs_df["iterations"].notna().any():
+        ax2.plot(
+            gs_df["unknowns"],
+            gs_df["iterations"],
+            marker="^",
+            color="#d97706",
+            label="Gauss-Seidel",
+        )
+        ax2.legend(fontsize=8)
+    ax2.set_title("Jumlah Iterasi Gauss-Seidel vs n")
+    ax2.set_xlabel("Jumlah Unknown (n)")
+    ax2.set_ylabel("Iterasi hingga Konvergen")
+    ax2.grid(True, linestyle=":", alpha=0.6)
+
+    # Panel 3: Galat absolut Ea terhadap np.linalg.solve vs unknowns (n)
+    ax3 = axes[2]
+    for method, (label, marker, ls) in method_styles.items():
+        m_df = subset[subset["method"] == method].sort_values("unknowns")
+        if m_df.empty:
+            continue
+        ea_vals = np.maximum(m_df["Ea"].to_numpy(dtype=float), 1e-16)
+        ax3.plot(
+            m_df["unknowns"],
+            ea_vals,
+            marker=marker,
+            linestyle=ls,
+            label=label,
+        )
+    ax3.set_title("Galat Maksimum Ea vs n")
+    ax3.set_xlabel("Jumlah Unknown (n)")
+    ax3.set_ylabel("||x - x_ref||_inf")
+    ax3.set_yscale("log")
+    ax3.grid(True, linestyle=":", alpha=0.6)
+    ax3.legend(fontsize=8)
+
+    fig.suptitle(
+        f"KELANA — Perbandingan Performa Solver ({config_filter})",
+        fontsize=12,
+        y=1.02,
+    )
+    fig.tight_layout()
+    fig.savefig(out_path, dpi=config.CONTOUR_DPI, bbox_inches="tight")
+    plt.close(fig)
+    return out_path
