@@ -1,16 +1,34 @@
-"""Pembangkit grid seragam 2D, pemetaan indeks, dan konversi tabel hasil."""
+"""Pembangkit grid seragam 2D (kanonik & regional), masking poligon, dan pemetaan indeks."""
 
 from __future__ import annotations
 
 from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
 
+import geopandas as gpd
 import numpy as np
 import pandas as pd
+import shapely
+from shapely.geometry.base import BaseGeometry
+
+import config
+from src.coordinate_converter import to_geo
 
 NODE_ANCHOR = "ANCHOR"
 NODE_BOUNDARY = "BOUNDARY"
 NODE_UNKNOWN = "UNKNOWN"
 NODE_OUTSIDE = "OUTSIDE"
+
+_DISTRICT_COL_CANDIDATES = (
+    "kecamatan",
+    "KECAMATAN",
+    "WADMKC",
+    "NAMOBJ",
+    "district",
+    "NAME_3",
+    "name",
+)
 
 
 @dataclass
@@ -73,6 +91,47 @@ class Grid2D:
         return pd.DataFrame(rows)
 
 
+def load_kebumen_polygons(
+    geojson_path: Path = config.KECAMATAN_GEOJSON,
+) -> tuple[gpd.GeoDataFrame, BaseGeometry, bool]:
+    """Memuat GeoJSON poligon kecamatan, proyeksi ke UTM 49S, dan dissolve batas kabupaten."""
+    if not geojson_path.exists():
+        raise FileNotFoundError(
+            f"Berkas GeoJSON batas kecamatan tidak ditemukan: {geojson_path}. "
+            "Sediakan data poligon Kebumen sesuai docs/DATA_TODO.md."
+        )
+
+    gdf = gpd.read_file(geojson_path)
+    if gdf.empty:
+        raise ValueError(f"Berkas GeoJSON {geojson_path} tidak memiliki fitur poligon.")
+
+    if gdf.crs is None:
+        gdf = gdf.set_crs(config.EPSG_GEO)
+    gdf_utm = gdf.to_crs(config.EPSG_UTM)
+
+    district_col = None
+    for cand in _DISTRICT_COL_CANDIDATES:
+        if cand in gdf_utm.columns:
+            district_col = cand
+            break
+
+    if district_col is None:
+        gdf_utm["kecamatan"] = [f"Kecamatan_{i + 1}" for i in range(len(gdf_utm))]
+    elif district_col != "kecamatan":
+        gdf_utm["kecamatan"] = gdf_utm[district_col].astype(str).str.strip()
+    else:
+        gdf_utm["kecamatan"] = gdf_utm["kecamatan"].astype(str).str.strip()
+
+    is_synthetic = bool(
+        ("is_synthetic" in gdf_utm.columns and bool(gdf_utm["is_synthetic"].any()))
+        or ("synthetic" in geojson_path.name.lower())
+    )
+
+    dissolved = gdf_utm.dissolve()
+    regency_geom = dissolved.geometry.iloc[0]
+    return gdf_utm, regency_geom, is_synthetic
+
+
 def build_canonical_grid(N: int, domain_length: float = 1.0) -> Grid2D:
     """Membuat grid persegi N x N untuk model kanonik dengan tepi BOUNDARY dan interior UNKNOWN."""
     if not isinstance(N, (int, np.integer)) or isinstance(N, bool) or N < 3:
@@ -107,6 +166,62 @@ def build_canonical_grid(N: int, domain_length: float = 1.0) -> Grid2D:
         values=values,
         source=source,
         is_utm=False,
+    )
+
+
+def build_regional_grid(
+    regency_geom_utm: BaseGeometry,
+    cell_size_m: float = config.REGIONAL_CELL_SIZE_M,
+) -> Grid2D:
+    """Membangun grid persegi seragam (UTM 49S) dengan masking poligon Kebumen."""
+    if cell_size_m <= 0 or not np.isfinite(cell_size_m):
+        raise ValueError(f"Ukuran sel grid h harus > 0 meter, diterima {cell_size_m!r}.")
+    if regency_geom_utm.is_empty:
+        raise ValueError("Geometri batas kabupaten kosong.")
+
+    h = float(cell_size_m)
+    minx, miny, maxx, maxy = regency_geom_utm.bounds
+    # Pastikan minimal 3 simpul per sumbu dan simpul mencakup batas poligon
+    x_coords = np.arange(minx, maxx + 0.5 * h, h, dtype=float)
+    y_coords = np.arange(miny, maxy + 0.5 * h, h, dtype=float)
+    if x_coords.size < 2:
+        x_coords = np.array([minx, minx + h], dtype=float)
+    if y_coords.size < 2:
+        y_coords = np.array([miny, miny + h], dtype=float)
+
+    X, Y = np.meshgrid(x_coords, y_coords)
+    pts = shapely.points(X, Y)
+    inside_mask = shapely.covers(regency_geom_utm, pts)
+
+    if not np.any(inside_mask):
+        raise ValueError(
+            "Tidak ada simpul grid yang berada di dalam poligon wilayah studi; periksa cell-size atau CRS."
+        )
+
+    n_rows, n_cols = X.shape
+    status = np.full((n_rows, n_cols), NODE_OUTSIDE, dtype=object)
+    status[inside_mask] = NODE_UNKNOWN
+
+    values = np.full((n_rows, n_cols), np.nan, dtype=float)
+    source = np.full((n_rows, n_cols), "outside", dtype=object)
+    source[inside_mask] = "unassigned"
+
+    lon, lat = to_geo(X, Y)
+
+    return Grid2D(
+        n_rows=n_rows,
+        n_cols=n_cols,
+        h=h,
+        x_coords=x_coords,
+        y_coords=y_coords,
+        X=X,
+        Y=Y,
+        status=status,
+        values=values,
+        source=source,
+        lat=lat,
+        lon=lon,
+        is_utm=True,
     )
 
 

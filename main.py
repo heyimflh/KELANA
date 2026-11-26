@@ -16,7 +16,7 @@ from src.data_fetcher import (
     validate_adm4_csv,
 )
 from src.data_processor import process_snapshot
-from src.laplace_model import run_laplace_1d_comparison
+from src.laplace_model import run_laplace_1d_comparison, run_regional_mapping
 
 
 def setup_logging(verbose: bool = False) -> None:
@@ -164,6 +164,72 @@ def handle_process(args: argparse.Namespace) -> int:
     return config.EXIT_SUCCESS
 
 
+def handle_map(args: argparse.Namespace) -> int:
+    """Menjalankan pemetaan regional seluruh wilayah studi Kebumen."""
+    out_dir: Path = args.out or config.RESULTS_DIR
+    csv_dir = out_dir / "csv"
+    plot_dir = out_dir / "plots"
+
+    def _progress(step_idx: int, total: int, msg: str) -> None:
+        print(f"[{step_idx}/{total}] {msg}...")
+
+    try:
+        result = run_regional_mapping(
+            snapshot_path=args.snapshot or config.SNAPSHOT_MANIFEST_JSON,
+            geojson_path=args.geojson or config.KECAMATAN_GEOJSON,
+            adm4_csv=args.adm4,
+            cell_size_m=args.cell_size,
+            target_time=args.target_time,
+            step=args.step,
+            tol=args.tol,
+            max_iter=args.max_iter,
+            repeats=args.repeats,
+            out_csv_dir=csv_dir,
+            out_plot_dir=plot_dir,
+            make_plot=not args.no_plot,
+            progress_cb=_progress,
+        )
+    except FileNotFoundError as exc:
+        print(f"[GAGAL] Berkas tidak ditemukan: {exc}", file=sys.stderr)
+        return config.EXIT_EMPTY_OR_INVALID_DATA
+    except ValueError as exc:
+        msg = str(exc)
+        if "singular" in msg.lower() or "tanpa anchor" in msg.lower():
+            print(f"[GAGAL] Kegagalan model numerik: {msg}", file=sys.stderr)
+            return config.EXIT_NUMERICAL_FAILURE
+        print(f"[GAGAL] Data tidak valid: {msg}", file=sys.stderr)
+        return config.EXIT_EMPTY_OR_INVALID_DATA
+
+    stats = result["anchor_stats"]
+    summary = result["summary_stats"]
+    print("=" * 68)
+    print("KELANA — REGIONAL TEMPERATURE MAPPING")
+    print("=" * 68)
+    print(f"Waktu skenario : {result['scenario_time']} WIB")
+    print(f"Resolusi grid  : h = {result['cell_size_m']:.0f} m | Domain V = {stats['domain_nodes_count']} simpul")
+    print(
+        f"Anchor / Unk   : {stats['anchor_count']} anchor / {stats['unknown_count']} unknown "
+        f"(rasio {stats['anchor_unknown_ratio']:.3f})"
+    )
+    print(
+        f"Jarak snap (m) : min={stats['snap_distance_min_m']:.1f}, "
+        f"rata2={stats['snap_distance_mean_m']:.1f}, maks={stats['snap_distance_max_m']:.1f} "
+        f"(dibuang={stats['dropped_count']})"
+    )
+    print(
+        f"Suhu wilayah   : min={summary['temp_min_c']:.2f} °C | "
+        f"rata2={summary['temp_mean_c']:.2f} °C | maks={summary['temp_max_c']:.2f} °C"
+    )
+    print(f"CSV hasil      : {result['temperature_results_csv']}")
+    if result["contour_plot_path"]:
+        print(f"Peta kontur    : {result['contour_plot_path']}")
+    print(f"Atribusi       : {config.BMKG_ATTRIBUTION}")
+    if result["is_synthetic"]:
+        print("[PERINGATAN] Hasil ini menggunakan fixture SYNTHETIC, bukan data BMKG nyata.")
+    print("=" * 68)
+    return config.EXIT_SUCCESS
+
+
 def build_parser() -> argparse.ArgumentParser:
     """Membangun parser argumen CLI sesuai PRD Bagian 13.4 dan 13.5."""
     common = argparse.ArgumentParser(add_help=False)
@@ -205,6 +271,10 @@ def build_parser() -> argparse.ArgumentParser:
     p_proc.add_argument("--out-temp", type=Path, default=None, help="Path keluaran temperature_data.csv")
     p_proc.add_argument("--out-villages", type=Path, default=None, help="Path keluaran kebumen_villages.csv")
 
+    p_map = subparsers.add_parser("map", parents=[common], help="Pemetaan suhu seluruh wilayah Kebumen")
+    p_map.add_argument("--geojson", type=Path, default=None, help="Path berkas kebumen_kecamatan.geojson")
+    p_map.add_argument("--adm4", type=Path, default=None, help="Path berkas kebumen_adm4.csv opsional")
+
     return parser
 
 
@@ -225,6 +295,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return handle_fetch(args)
     if args.command == "process":
         return handle_process(args)
+    if args.command == "map":
+        return handle_map(args)
 
     parser.print_help()
     return config.EXIT_INVALID_ARGS

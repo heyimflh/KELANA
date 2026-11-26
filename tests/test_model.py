@@ -9,19 +9,35 @@ from src.boundary_conditions import (
     evaluate_synthetic_field,
 )
 from src.grid_generator import (
+    NODE_ANCHOR,
     NODE_BOUNDARY,
+    NODE_OUTSIDE,
     NODE_UNKNOWN,
     build_canonical_grid,
     build_index_map,
+    build_regional_grid,
+    load_kebumen_polygons,
 )
 from src.laplace_model import (
     build_canonical_system,
     build_linear_system_1d,
+    build_regional_system,
     map_solution_to_grid,
     matrix_diagnostics,
     run_laplace_1d_comparison,
+    run_regional_mapping,
 )
 from src.solvers import gauss_seidel, gaussian_elimination, lu_doolittle
+
+FIXTURE_SNAPSHOT_DIR = (
+    __import__("pathlib").Path(__file__).parent / "fixtures" / "synthetic_bmkg_snapshot"
+)
+FIXTURE_GEOJSON = (
+    __import__("pathlib").Path(__file__).parent / "fixtures" / "synthetic_kebumen_kecamatan.geojson"
+)
+FIXTURE_ADM4 = (
+    __import__("pathlib").Path(__file__).parent / "fixtures" / "synthetic_kebumen_adm4.csv"
+)
 
 
 def test_build_1d_tridiagonal_and_rhs():
@@ -161,3 +177,101 @@ def test_canonical_idw_boundary():
     res_gauss = gaussian_elimination(A, b)
     assert res_gauss.residual_inf < 1e-11
     assert 26.0 <= np.min(res_gauss.x) <= np.max(res_gauss.x) <= 32.0
+
+
+def test_regional_constant_anchors_yields_constant_field_and_spd():
+    _, regency_geom, _ = load_kebumen_polygons(FIXTURE_GEOJSON)
+    grid = build_regional_grid(regency_geom, cell_size_m=4000.0)
+
+    # Pilih dua titik anchor di dalam domain dengan nilai konstan c = 28.5
+    domain_nodes = np.argwhere(grid.status == NODE_UNKNOWN)
+    a1 = (int(domain_nodes[0, 0]), int(domain_nodes[0, 1]))
+    a2 = (int(domain_nodes[-1, 0]), int(domain_nodes[-1, 1]))
+    anchors = {a1: 28.5, a2: 28.5}
+    for coord, val in anchors.items():
+        grid.status[coord] = NODE_ANCHOR
+        grid.values[coord] = val
+
+    A, b, index_map, inverse_map = build_regional_system(grid, anchors)
+    diag = matrix_diagnostics(A, b)
+    assert diag["is_symmetric"] is True
+    assert diag["all_diagonal_positive"] is True
+    assert diag["weakly_diagonally_dominant"] is True
+    assert diag["components_without_dirichlet"] == []
+
+    # Verifikasi SPD menggunakan nilai eigen positif (uji acuan di tests/)
+    eigvals = np.linalg.eigvalsh(A)
+    assert np.min(eigvals) > 0.0
+
+    # Verifikasi diagonal = jumlah tetangga dalam domain V
+    for coord, k in index_map.items():
+        i, j = coord
+        expected_deg = sum(
+            1
+            for ni, nj in ((i - 1, j), (i + 1, j), (i, j - 1), (i, j + 1))
+            if 0 <= ni < grid.n_rows
+            and 0 <= nj < grid.n_cols
+            and grid.status[ni, nj] != NODE_OUTSIDE
+        )
+        assert A[k, k] == float(expected_deg)
+
+    for solver in (gaussian_elimination, lu_doolittle, gauss_seidel):
+        res = solver(A, b)
+        assert res.converged is True
+        np.testing.assert_allclose(res.x, 28.5, atol=1e-5)
+
+
+def test_regional_rejects_disconnected_component_without_anchor():
+    grid = build_canonical_grid(5)
+    # Buat dua pulau domain yang terpisah oleh simpul OUTSIDE
+    grid.status[:, :] = NODE_OUTSIDE
+    grid.status[1, 1] = NODE_ANCHOR
+    grid.values[1, 1] = 29.0
+    grid.status[1, 2] = NODE_UNKNOWN
+    # Pulau terpisah tanpa anchor:
+    grid.status[3, 3] = NODE_UNKNOWN
+    grid.status[3, 4] = NODE_UNKNOWN
+
+    with pytest.raises(ValueError, match="tanpa anchor"):
+        build_regional_system(grid)
+
+
+def test_regional_linear_field_on_square_domain():
+    # Domain persegi regional dengan seluruh tepi dijadikan anchor dari fungsi linear
+    grid = build_canonical_grid(7, domain_length=6000.0)
+    grid.status[grid.status == NODE_BOUNDARY] = NODE_ANCHOR
+    anchors = {}
+    for i in range(grid.n_rows):
+        for j in range(grid.n_cols):
+            if grid.status[i, j] == NODE_ANCHOR:
+                val = 26.0 + 0.0005 * grid.X[i, j] - 0.0003 * grid.Y[i, j]
+                grid.values[i, j] = val
+                anchors[(i, j)] = val
+
+    A, b, _, inverse_map = build_regional_system(grid, anchors)
+    res = gaussian_elimination(A, b)
+    for k, (i, j) in inverse_map.items():
+        expected = 26.0 + 0.0005 * grid.X[i, j] - 0.0003 * grid.Y[i, j]
+        assert res.x[k] == pytest.approx(expected, abs=1e-10)
+
+
+def test_run_regional_mapping_end_to_end_fixture(tmp_path):
+    out_csv = tmp_path / "csv"
+    out_plots = tmp_path / "plots"
+    result = run_regional_mapping(
+        snapshot_path=FIXTURE_SNAPSHOT_DIR,
+        geojson_path=FIXTURE_GEOJSON,
+        adm4_csv=FIXTURE_ADM4,
+        cell_size_m=2000.0,
+        step="now",
+        repeats=2,
+        out_csv_dir=out_csv,
+        out_plot_dir=out_plots,
+    )
+    assert result["is_synthetic"] is True
+    assert result["temperature_results_csv"].exists()
+    assert result["contour_plot_path"].exists()
+    assert result["methods"]["gauss"]["result"].converged is True
+    assert result["methods"]["lu"]["result"].converged is True
+    assert result["methods"]["gauss_seidel"]["result"].converged is True
+

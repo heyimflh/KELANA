@@ -4,16 +4,23 @@ from __future__ import annotations
 
 import time
 from collections import deque
+from pathlib import Path
 from typing import Any
 
 import numpy as np
 
 import config
+from src.anchors import assign_regional_anchors
+from src.data_processor import process_snapshot, select_scenario_time
 from src.grid_generator import (
     Grid2D,
+    NODE_ANCHOR,
     NODE_BOUNDARY,
+    NODE_OUTSIDE,
     NODE_UNKNOWN,
     build_index_map,
+    build_regional_grid,
+    load_kebumen_polygons,
 )
 from src.solvers import (
     SolverResult,
@@ -21,6 +28,7 @@ from src.solvers import (
     gaussian_elimination,
     lu_doolittle,
 )
+from src.visualization import plot_kebumen_contour
 
 
 def build_linear_system_1d(
@@ -78,6 +86,92 @@ def build_canonical_system(
                 raise ValueError(
                     f"Tetangga ({ni}, {nj}) dari simpul ({i}, {j}) berstatus tidak valid: {grid.status[ni, nj]}."
                 )
+
+    return A, b, index_map, inverse_map
+
+
+def _validate_regional_components_touch_anchor(
+    index_map: dict[tuple[int, int], int],
+    anchors: dict[tuple[int, int], float],
+    n_rows: int,
+    n_cols: int,
+) -> None:
+    """Memastikan setiap komponen terhubung unknown bersentuhan minimal satu anchor (FR-BC-03)."""
+    visited: set[tuple[int, int]] = set()
+    for start in index_map:
+        if start in visited:
+            continue
+        comp: list[tuple[int, int]] = []
+        touches_anchor = False
+        queue: deque[tuple[int, int]] = deque([start])
+        visited.add(start)
+
+        while queue:
+            i, j = queue.popleft()
+            comp.append((i, j))
+            for ni, nj in ((i - 1, j), (i + 1, j), (i, j - 1), (i, j + 1)):
+                if not (0 <= ni < n_rows and 0 <= nj < n_cols):
+                    continue
+                nbr = (ni, nj)
+                if nbr in anchors:
+                    touches_anchor = True
+                elif nbr in index_map and nbr not in visited:
+                    visited.add(nbr)
+                    queue.append(nbr)
+
+        if not touches_anchor:
+            sample = comp[:5]
+            raise ValueError(
+                f"Komponen unknown tanpa anchor terdeteksi (matriks singular): "
+                f"{len(comp)} simpul termasuk {sample}."
+            )
+
+
+def build_regional_system(
+    grid: Grid2D,
+    anchors: dict[tuple[int, int], float] | None = None,
+) -> tuple[np.ndarray, np.ndarray, dict[tuple[int, int], int], dict[int, tuple[int, int]]]:
+    """Membangun A, b, index_map, inverse_map untuk model regional (graph-Laplacian + fluks nol)."""
+    if anchors is None:
+        anchor_indices = np.argwhere(grid.status == NODE_ANCHOR)
+        anchors = {
+            (int(i), int(j)): float(grid.values[int(i), int(j)])
+            for i, j in anchor_indices
+        }
+
+    if not anchors:
+        raise ValueError("Model regional membutuhkan minimal satu anchor Dirichlet.")
+
+    for coord, temp in anchors.items():
+        if not np.isfinite(temp):
+            raise ValueError(f"Nilai anchor pada {coord} tidak berhingga.")
+
+    index_map, inverse_map = build_index_map(grid.status, target_status=NODE_UNKNOWN)
+    n = len(index_map)
+    if n == 0:
+        raise ValueError("Tidak ada simpul UNKNOWN pada model regional.")
+
+    _validate_regional_components_touch_anchor(
+        index_map, anchors, grid.n_rows, grid.n_cols
+    )
+
+    A = np.zeros((n, n), dtype=float)
+    b = np.zeros(n, dtype=float)
+
+    for (i, j), k in index_map.items():
+        nbrs_in_v = [
+            (ni, nj)
+            for ni, nj in ((i - 1, j), (i + 1, j), (i, j - 1), (i, j + 1))
+            if 0 <= ni < grid.n_rows
+            and 0 <= nj < grid.n_cols
+            and grid.status[ni, nj] != NODE_OUTSIDE
+        ]
+        A[k, k] = float(len(nbrs_in_v))
+        for nbr in nbrs_in_v:
+            if nbr in index_map:
+                A[k, index_map[nbr]] = -1.0
+            elif nbr in anchors:
+                b[k] += float(anchors[nbr])
 
     return A, b, index_map, inverse_map
 
@@ -146,8 +240,6 @@ def matrix_diagnostics(
     components_without_dirichlet: list[list[int]] = []
     if b is not None:
         for comp in components:
-            # Pada graf Laplacian, baris pada komponen yang bersentuhan dengan Dirichlet
-            # memiliki |diag| > off_sum (baris dominan ketat).
             has_boundary_connection = any(abs(diag[idx]) > off_sum[idx] + 1e-12 for idx in comp)
             if not has_boundary_connection:
                 components_without_dirichlet.append(comp)
@@ -233,4 +325,147 @@ def run_laplace_1d_comparison(
         "x_ref": x_ref,
         "x_analytic": x_analytic,
         "methods": results,
+    }
+
+
+def run_regional_mapping(
+    snapshot_path: Path | None = None,
+    geojson_path: Path = config.KECAMATAN_GEOJSON,
+    adm4_csv: Path | None = None,
+    cell_size_m: float = config.REGIONAL_CELL_SIZE_M,
+    target_time: str | None = None,
+    step: str = "now",
+    tol: float = config.GS_TOLERANCE,
+    max_iter: int = config.GS_MAX_ITER,
+    repeats: int = config.TIMING_REPEATS,
+    out_csv_dir: Path | None = None,
+    out_plot_dir: Path | None = None,
+    make_plot: bool = True,
+    progress_cb: Any = None,
+) -> dict[str, Any]:
+    """Menjalankan pipeline pemetaan regional lengkap dari snapshot hingga peta kontur."""
+    def _step(idx: int, msg: str) -> None:
+        if progress_cb is not None:
+            progress_cb(idx, 8, msg)
+
+    _step(1, "Memuat dan memproses snapshot BMKG")
+    gdf_utm, regency_geom_utm, geo_is_synthetic = load_kebumen_polygons(geojson_path)
+    gdf_wgs = gdf_utm.to_crs(config.EPSG_GEO)
+    regency_geom_wgs = gdf_wgs.dissolve().geometry.iloc[0]
+
+    temp_out = (out_csv_dir / "processed_temperature_data.csv") if out_csv_dir else config.TEMPERATURE_CSV
+    vill_out = (out_csv_dir / "processed_kebumen_villages.csv") if out_csv_dir else config.VILLAGES_CSV
+    proc_summary = process_snapshot(
+        snapshot_path=snapshot_path,
+        adm4_csv=adm4_csv,
+        out_temp_csv=temp_out,
+        out_villages_csv=vill_out,
+        kebumen_polygon=regency_geom_wgs,
+    )
+
+    _step(2, "Memilih waktu skenario dan menyaring data valid")
+    import pandas as pd  # lokal agar pemuatan awal tetap ringan
+
+    df_temp = pd.read_csv(temp_out)
+    chosen_time, scenario_df, time_meta = select_scenario_time(
+        df_temp, target_time=target_time, step=step
+    )
+
+    _step(3, "Memvalidasi koordinat proyeksi UTM 49S")
+    is_synthetic = bool(proc_summary["is_synthetic"] or geo_is_synthetic)
+
+    _step(4, "Membentuk grid persegi dan masking poligon Kebumen")
+    grid_base = build_regional_grid(regency_geom_utm, cell_size_m=cell_size_m)
+
+    _step(5, "Menyematkan anchor BMKG dan membangun SPL A·T = b")
+    grid_anchored, anchors, anchor_stats = assign_regional_anchors(grid_base, scenario_df)
+    A, b, index_map, inverse_map = build_regional_system(grid_anchored, anchors)
+    diag = matrix_diagnostics(A, b)
+
+    _step(6, "Menyelesaikan SPL dengan Gauss, LU Doolittle, dan Gauss-Seidel")
+    x_ref = np.linalg.solve(A, b)
+    solver_specs = [
+        ("gauss", gaussian_elimination, {}),
+        ("lu", lu_doolittle, {}),
+        ("gauss_seidel", gauss_seidel, {"tol": tol, "max_iter": max_iter}),
+    ]
+    method_results: dict[str, dict[str, Any]] = {}
+    for m_name, fn, kwargs in solver_specs:
+        res, t_med, t_min, t_max = _benchmark_single_solve(fn, A, b, repeats, **kwargs)
+        ea = float(np.max(np.abs(res.x - x_ref)))
+        ref_norm = float(np.max(np.abs(x_ref)))
+        er = ea / ref_norm if ref_norm > 0 else 0.0
+        method_results[m_name] = {
+            "result": res,
+            "time_median_s": t_med,
+            "time_min_s": t_min,
+            "time_max_s": t_max,
+            "Ea": ea,
+            "Er": er,
+        }
+
+    _step(7, "Memetakan solusi resmi (Gauss) kembali ke grid dan menghitung ringkasan")
+    gauss_res = method_results["gauss"]["result"]
+    solved_grids = {
+        m_name: map_solution_to_grid(
+            grid_anchored,
+            info["result"].x,
+            inverse_map,
+            source_label=f"laplace_{m_name}",
+        )
+        for m_name, info in method_results.items()
+    }
+    official_grid = solved_grids["gauss"]
+
+    domain_mask = official_grid.status != NODE_OUTSIDE
+    domain_temps = official_grid.values[domain_mask]
+    summary_stats = {
+        "temp_min_c": float(np.nanmin(domain_temps)),
+        "temp_mean_c": float(np.nanmean(domain_temps)),
+        "temp_max_c": float(np.nanmax(domain_temps)),
+    }
+
+    _step(8, "Menyimpan tabel hasil dan peta kontur")
+    csv_path: Path | None = None
+    plot_path: Path | None = None
+    if out_csv_dir is not None:
+        out_csv_dir.mkdir(parents=True, exist_ok=True)
+        csv_path = out_csv_dir / "temperature_results.csv"
+        official_grid.to_dataframe().to_csv(csv_path, index=False)
+
+    if make_plot and out_plot_dir is not None:
+        out_plot_dir.mkdir(parents=True, exist_ok=True)
+        plot_path = plot_kebumen_contour(
+            official_grid,
+            out_path=out_plot_dir / "kelana_contour.png",
+            scenario_time=chosen_time,
+            regency_geom_utm=regency_geom_utm,
+            is_synthetic=is_synthetic,
+        )
+
+    return {
+        "scenario_time": chosen_time,
+        "time_meta": time_meta,
+        "fetched_at": proc_summary["fetched_at"],
+        "is_synthetic": is_synthetic,
+        "cell_size_m": float(cell_size_m),
+        "gdf_utm": gdf_utm,
+        "regency_geom_utm": regency_geom_utm,
+        "scenario_df": scenario_df,
+        "grid_anchored": grid_anchored,
+        "official_grid": official_grid,
+        "solved_grids": solved_grids,
+        "A": A,
+        "b": b,
+        "x_ref": x_ref,
+        "index_map": index_map,
+        "inverse_map": inverse_map,
+        "anchors": anchors,
+        "anchor_stats": anchor_stats,
+        "diagnostics": diag,
+        "methods": method_results,
+        "summary_stats": summary_stats,
+        "temperature_results_csv": csv_path,
+        "contour_plot_path": plot_path,
+        "proc_summary": proc_summary,
     }
