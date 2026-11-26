@@ -356,10 +356,17 @@ def select_scenario_time(
         step_offsets = {"now": 0, "+3h": 3, "+6h": 6, "+12h": 12}
         if step not in step_offsets:
             raise ValueError(f"Langkah waktu tidak valid: {step!r}")
+        # Hindari memilih slot waktu minoritas (risiko R5) bila ada slot mayoritas
+        counts = df.groupby("local_datetime")["adm4"].nunique().to_dict()
+        max_pts = max(counts.values())
+        candidate_times = [
+            s for s in available if counts.get(s, 0) >= max(1, int(0.5 * max_pts))
+        ] or available
+
         now_dt = (reference_now or datetime.now()).replace(tzinfo=None)
         # Langkah terdekat dengan waktu saat ini sebagai baseline "now"
         base_str = min(
-            available,
+            candidate_times,
             key=lambda s: abs((parsed_map[s].replace(tzinfo=None) - now_dt).total_seconds()),
         )
         if step_offsets[step] == 0:
@@ -369,7 +376,7 @@ def select_scenario_time(
                 hours=step_offsets[step]
             )
             chosen = min(
-                available,
+                candidate_times,
                 key=lambda s: abs(
                     (parsed_map[s].replace(tzinfo=None) - target_dt).total_seconds()
                 ),

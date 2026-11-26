@@ -1,0 +1,3233 @@
+{
+  "fetched_at": "2026-11-26T13:40:58.738824+07:00",
+  "source": "BMKG",
+  "attribution": "Sumber data: BMKG (Data Prakiraan Cuaca Terbuka)",
+  "is_synthetic": false,
+  "adm4_csv": "E:\\Folder Tugas-Q\\SEMESTER 3\\KELANA\\data\\geographic\\kebumen_adm4.csv",
+  "total_requested": 460,
+  "success_count": 459,
+  "failure_count": 1,
+  "failed_adm4": [
+    {
+      "adm4": "33.05.11.2001",
+      "desa": "Bojongsari",
+      "kecamatan": "Alian",
+      "error": "Gagal mengambil data BMKG untuk ADM4 33.05.11.2001 setelah 3 percobaan: 404 Client Error: Not Found for url: https://api.bmkg.go.id/publik/prakiraan-cuaca?adm4=33.05.11.2001"
+    }
+  ],
+  "files": [
+    {
+      "adm4": "33.05.01.2001",
+      "desa": "Argopeni",
+      "kecamatan": "Ayah",
+      "tipe": "desa",
+      "file": "bmkg_33.05.01.2001_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.01.2002",
+      "desa": "Karangduwur",
+      "kecamatan": "Ayah",
+      "tipe": "desa",
+      "file": "bmkg_33.05.01.2002_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.01.2003",
+      "desa": "Srati",
+      "kecamatan": "Ayah",
+      "tipe": "desa",
+      "file": "bmkg_33.05.01.2003_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.01.2004",
+      "desa": "Pasir",
+      "kecamatan": "Ayah",
+      "tipe": "desa",
+      "file": "bmkg_33.05.01.2004_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.01.2005",
+      "desa": "Jintung",
+      "kecamatan": "Ayah",
+      "tipe": "desa",
+      "file": "bmkg_33.05.01.2005_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.01.2006",
+      "desa": "Banjararjo",
+      "kecamatan": "Ayah",
+      "tipe": "desa",
+      "file": "bmkg_33.05.01.2006_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.01.2007",
+      "desa": "Argosari",
+      "kecamatan": "Ayah",
+      "tipe": "desa",
+      "file": "bmkg_33.05.01.2007_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.01.2008",
+      "desa": "Watukelir",
+      "kecamatan": "Ayah",
+      "tipe": "desa",
+      "file": "bmkg_33.05.01.2008_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.01.2009",
+      "desa": "Kalibangkang",
+      "kecamatan": "Ayah",
+      "tipe": "desa",
+      "file": "bmkg_33.05.01.2009_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.01.2010",
+      "desa": "Tlogosari",
+      "kecamatan": "Ayah",
+      "tipe": "desa",
+      "file": "bmkg_33.05.01.2010_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.01.2011",
+      "desa": "Kalipoh",
+      "kecamatan": "Ayah",
+      "tipe": "desa",
+      "file": "bmkg_33.05.01.2011_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.01.2012",
+      "desa": "Ayah",
+      "kecamatan": "Ayah",
+      "tipe": "desa",
+      "file": "bmkg_33.05.01.2012_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.01.2013",
+      "desa": "Candirenggo",
+      "kecamatan": "Ayah",
+      "tipe": "desa",
+      "file": "bmkg_33.05.01.2013_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.01.2014",
+      "desa": "Mangunweni",
+      "kecamatan": "Ayah",
+      "tipe": "desa",
+      "file": "bmkg_33.05.01.2014_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.01.2015",
+      "desa": "Jatijajar",
+      "kecamatan": "Ayah",
+      "tipe": "desa",
+      "file": "bmkg_33.05.01.2015_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.01.2016",
+      "desa": "Demangsari",
+      "kecamatan": "Ayah",
+      "tipe": "desa",
+      "file": "bmkg_33.05.01.2016_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.01.2017",
+      "desa": "Bulurejo",
+      "kecamatan": "Ayah",
+      "tipe": "desa",
+      "file": "bmkg_33.05.01.2017_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.01.2018",
+      "desa": "Kedungweru",
+      "kecamatan": "Ayah",
+      "tipe": "desa",
+      "file": "bmkg_33.05.01.2018_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.02.2001",
+      "desa": "Karangbolong",
+      "kecamatan": "Buayan",
+      "tipe": "desa",
+      "file": "bmkg_33.05.02.2001_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.02.2002",
+      "desa": "Jladri",
+      "kecamatan": "Buayan",
+      "tipe": "desa",
+      "file": "bmkg_33.05.02.2002_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.02.2003",
+      "desa": "Adiwarno",
+      "kecamatan": "Buayan",
+      "tipe": "desa",
+      "file": "bmkg_33.05.02.2003_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.02.2004",
+      "desa": "Rangkah",
+      "kecamatan": "Buayan",
+      "tipe": "desa",
+      "file": "bmkg_33.05.02.2004_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.02.2005",
+      "desa": "Wonodadi",
+      "kecamatan": "Buayan",
+      "tipe": "desa",
+      "file": "bmkg_33.05.02.2005_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.02.2006",
+      "desa": "Geblug",
+      "kecamatan": "Buayan",
+      "tipe": "desa",
+      "file": "bmkg_33.05.02.2006_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.02.2007",
+      "desa": "Rogodadi",
+      "kecamatan": "Buayan",
+      "tipe": "desa",
+      "file": "bmkg_33.05.02.2007_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.02.2008",
+      "desa": "Pakuran",
+      "kecamatan": "Buayan",
+      "tipe": "desa",
+      "file": "bmkg_33.05.02.2008_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.02.2009",
+      "desa": "Buayan",
+      "kecamatan": "Buayan",
+      "tipe": "desa",
+      "file": "bmkg_33.05.02.2009_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.02.2010",
+      "desa": "Sikayu",
+      "kecamatan": "Buayan",
+      "tipe": "desa",
+      "file": "bmkg_33.05.02.2010_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.02.2011",
+      "desa": "Karangsari",
+      "kecamatan": "Buayan",
+      "tipe": "desa",
+      "file": "bmkg_33.05.02.2011_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.02.2012",
+      "desa": "Rogodono",
+      "kecamatan": "Buayan",
+      "tipe": "desa",
+      "file": "bmkg_33.05.02.2012_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.02.2013",
+      "desa": "Banyumudal",
+      "kecamatan": "Buayan",
+      "tipe": "desa",
+      "file": "bmkg_33.05.02.2013_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.02.2014",
+      "desa": "Tugu",
+      "kecamatan": "Buayan",
+      "tipe": "desa",
+      "file": "bmkg_33.05.02.2014_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.02.2015",
+      "desa": "Nogoraji",
+      "kecamatan": "Buayan",
+      "tipe": "desa",
+      "file": "bmkg_33.05.02.2015_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.02.2016",
+      "desa": "Mergosono",
+      "kecamatan": "Buayan",
+      "tipe": "desa",
+      "file": "bmkg_33.05.02.2016_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.02.2017",
+      "desa": "Semampir",
+      "kecamatan": "Buayan",
+      "tipe": "desa",
+      "file": "bmkg_33.05.02.2017_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.02.2018",
+      "desa": "Jogomulyo",
+      "kecamatan": "Buayan",
+      "tipe": "desa",
+      "file": "bmkg_33.05.02.2018_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.02.2019",
+      "desa": "Purbowangi",
+      "kecamatan": "Buayan",
+      "tipe": "desa",
+      "file": "bmkg_33.05.02.2019_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.02.2020",
+      "desa": "Jatiroto",
+      "kecamatan": "Buayan",
+      "tipe": "desa",
+      "file": "bmkg_33.05.02.2020_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.03.2001",
+      "desa": "Tambakmulyo",
+      "kecamatan": "Puring",
+      "tipe": "desa",
+      "file": "bmkg_33.05.03.2001_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.03.2002",
+      "desa": "Surorejan",
+      "kecamatan": "Puring",
+      "tipe": "desa",
+      "file": "bmkg_33.05.03.2002_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.03.2003",
+      "desa": "Waluyorejo",
+      "kecamatan": "Puring",
+      "tipe": "desa",
+      "file": "bmkg_33.05.03.2003_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.03.2004",
+      "desa": "Sidoharjo",
+      "kecamatan": "Puring",
+      "tipe": "desa",
+      "file": "bmkg_33.05.03.2004_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.03.2005",
+      "desa": "Puliharjo",
+      "kecamatan": "Puring",
+      "tipe": "desa",
+      "file": "bmkg_33.05.03.2005_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.03.2006",
+      "desa": "Purwosari",
+      "kecamatan": "Puring",
+      "tipe": "desa",
+      "file": "bmkg_33.05.03.2006_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.03.2007",
+      "desa": "Arjowinangun",
+      "kecamatan": "Puring",
+      "tipe": "desa",
+      "file": "bmkg_33.05.03.2007_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.03.2008",
+      "desa": "Krandegan",
+      "kecamatan": "Puring",
+      "tipe": "desa",
+      "file": "bmkg_33.05.03.2008_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.03.2009",
+      "desa": "Kaleng",
+      "kecamatan": "Puring",
+      "tipe": "desa",
+      "file": "bmkg_33.05.03.2009_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.03.2010",
+      "desa": "Tukinggedong",
+      "kecamatan": "Puring",
+      "tipe": "desa",
+      "file": "bmkg_33.05.03.2010_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.03.2011",
+      "desa": "Purwoharjo",
+      "kecamatan": "Puring",
+      "tipe": "desa",
+      "file": "bmkg_33.05.03.2011_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.03.2012",
+      "desa": "Banjarejo",
+      "kecamatan": "Puring",
+      "tipe": "desa",
+      "file": "bmkg_33.05.03.2012_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.03.2013",
+      "desa": "Wetonkulon",
+      "kecamatan": "Puring",
+      "tipe": "desa",
+      "file": "bmkg_33.05.03.2013_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.03.2014",
+      "desa": "Pesuruhan",
+      "kecamatan": "Puring",
+      "tipe": "desa",
+      "file": "bmkg_33.05.03.2014_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.03.2015",
+      "desa": "Wetonwetan",
+      "kecamatan": "Puring",
+      "tipe": "desa",
+      "file": "bmkg_33.05.03.2015_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.03.2016",
+      "desa": "Kedalemankulon",
+      "kecamatan": "Puring",
+      "tipe": "desa",
+      "file": "bmkg_33.05.03.2016_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.03.2017",
+      "desa": "Kedalemanwetan",
+      "kecamatan": "Puring",
+      "tipe": "desa",
+      "file": "bmkg_33.05.03.2017_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.03.2018",
+      "desa": "Srusuhjurutengah",
+      "kecamatan": "Puring",
+      "tipe": "desa",
+      "file": "bmkg_33.05.03.2018_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.03.2019",
+      "desa": "Sitiadi",
+      "kecamatan": "Puring",
+      "tipe": "desa",
+      "file": "bmkg_33.05.03.2019_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.03.2020",
+      "desa": "Bumirejo",
+      "kecamatan": "Puring",
+      "tipe": "desa",
+      "file": "bmkg_33.05.03.2020_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.03.2021",
+      "desa": "Madurejo",
+      "kecamatan": "Puring",
+      "tipe": "desa",
+      "file": "bmkg_33.05.03.2021_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.03.2022",
+      "desa": "Sidobunder",
+      "kecamatan": "Puring",
+      "tipe": "desa",
+      "file": "bmkg_33.05.03.2022_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.03.2023",
+      "desa": "Sidodadi",
+      "kecamatan": "Puring",
+      "tipe": "desa",
+      "file": "bmkg_33.05.03.2023_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.04.2001",
+      "desa": "Karangrejo",
+      "kecamatan": "Petanahan",
+      "tipe": "desa",
+      "file": "bmkg_33.05.04.2001_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.04.2002",
+      "desa": "Karanggadung",
+      "kecamatan": "Petanahan",
+      "tipe": "desa",
+      "file": "bmkg_33.05.04.2002_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.04.2003",
+      "desa": "Tegalretno",
+      "kecamatan": "Petanahan",
+      "tipe": "desa",
+      "file": "bmkg_33.05.04.2003_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.04.2004",
+      "desa": "Ampelsari",
+      "kecamatan": "Petanahan",
+      "tipe": "desa",
+      "file": "bmkg_33.05.04.2004_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.04.2005",
+      "desa": "Munggu",
+      "kecamatan": "Petanahan",
+      "tipe": "desa",
+      "file": "bmkg_33.05.04.2005_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.04.2006",
+      "desa": "Kewangunan",
+      "kecamatan": "Petanahan",
+      "tipe": "desa",
+      "file": "bmkg_33.05.04.2006_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.04.2007",
+      "desa": "Karangduwur",
+      "kecamatan": "Petanahan",
+      "tipe": "desa",
+      "file": "bmkg_33.05.04.2007_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.04.2008",
+      "desa": "Petanahan",
+      "kecamatan": "Petanahan",
+      "tipe": "desa",
+      "file": "bmkg_33.05.04.2008_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.04.2009",
+      "desa": "Kebonsari",
+      "kecamatan": "Petanahan",
+      "tipe": "desa",
+      "file": "bmkg_33.05.04.2009_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.04.2010",
+      "desa": "Grogolpenatus",
+      "kecamatan": "Petanahan",
+      "tipe": "desa",
+      "file": "bmkg_33.05.04.2010_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.04.2011",
+      "desa": "Grogolbeningsari",
+      "kecamatan": "Petanahan",
+      "tipe": "desa",
+      "file": "bmkg_33.05.04.2011_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.04.2012",
+      "desa": "Jogomertan",
+      "kecamatan": "Petanahan",
+      "tipe": "desa",
+      "file": "bmkg_33.05.04.2012_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.04.2013",
+      "desa": "Tanjungsari",
+      "kecamatan": "Petanahan",
+      "tipe": "desa",
+      "file": "bmkg_33.05.04.2013_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.04.2014",
+      "desa": "Sidomulyo",
+      "kecamatan": "Petanahan",
+      "tipe": "desa",
+      "file": "bmkg_33.05.04.2014_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.04.2015",
+      "desa": "Grujugan",
+      "kecamatan": "Petanahan",
+      "tipe": "desa",
+      "file": "bmkg_33.05.04.2015_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.04.2016",
+      "desa": "Kritig",
+      "kecamatan": "Petanahan",
+      "tipe": "desa",
+      "file": "bmkg_33.05.04.2016_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.04.2017",
+      "desa": "Nampudadi",
+      "kecamatan": "Petanahan",
+      "tipe": "desa",
+      "file": "bmkg_33.05.04.2017_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.04.2018",
+      "desa": "Tresnorejo",
+      "kecamatan": "Petanahan",
+      "tipe": "desa",
+      "file": "bmkg_33.05.04.2018_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.04.2019",
+      "desa": "Podourip",
+      "kecamatan": "Petanahan",
+      "tipe": "desa",
+      "file": "bmkg_33.05.04.2019_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.04.2020",
+      "desa": "Jatimulyo",
+      "kecamatan": "Petanahan",
+      "tipe": "desa",
+      "file": "bmkg_33.05.04.2020_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.04.2021",
+      "desa": "Banjarwinangun",
+      "kecamatan": "Petanahan",
+      "tipe": "desa",
+      "file": "bmkg_33.05.04.2021_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.05.2001",
+      "desa": "Jogosimo",
+      "kecamatan": "Klirong",
+      "tipe": "desa",
+      "file": "bmkg_33.05.05.2001_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.05.2002",
+      "desa": "Tanggulangin",
+      "kecamatan": "Klirong",
+      "tipe": "desa",
+      "file": "bmkg_33.05.05.2002_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.05.2003",
+      "desa": "Pandanlor",
+      "kecamatan": "Klirong",
+      "tipe": "desa",
+      "file": "bmkg_33.05.05.2003_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.05.2004",
+      "desa": "Tambakprogaten",
+      "kecamatan": "Klirong",
+      "tipe": "desa",
+      "file": "bmkg_33.05.05.2004_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.05.2005",
+      "desa": "Gebangsari",
+      "kecamatan": "Klirong",
+      "tipe": "desa",
+      "file": "bmkg_33.05.05.2005_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.05.2006",
+      "desa": "Klegenrejo",
+      "kecamatan": "Klirong",
+      "tipe": "desa",
+      "file": "bmkg_33.05.05.2006_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.05.2007",
+      "desa": "Bendogarap",
+      "kecamatan": "Klirong",
+      "tipe": "desa",
+      "file": "bmkg_33.05.05.2007_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.05.2008",
+      "desa": "Kedungsari",
+      "kecamatan": "Klirong",
+      "tipe": "desa",
+      "file": "bmkg_33.05.05.2008_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.05.2009",
+      "desa": "Jerukagung",
+      "kecamatan": "Klirong",
+      "tipe": "desa",
+      "file": "bmkg_33.05.05.2009_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.05.2010",
+      "desa": "Klegenwonosari",
+      "kecamatan": "Klirong",
+      "tipe": "desa",
+      "file": "bmkg_33.05.05.2010_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.05.2011",
+      "desa": "Klirong",
+      "kecamatan": "Klirong",
+      "tipe": "desa",
+      "file": "bmkg_33.05.05.2011_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.05.2012",
+      "desa": "Kaliwungu",
+      "kecamatan": "Klirong",
+      "tipe": "desa",
+      "file": "bmkg_33.05.05.2012_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.05.2013",
+      "desa": "Jatimalang",
+      "kecamatan": "Klirong",
+      "tipe": "desa",
+      "file": "bmkg_33.05.05.2013_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.05.2014",
+      "desa": "Karangglonggong",
+      "kecamatan": "Klirong",
+      "tipe": "desa",
+      "file": "bmkg_33.05.05.2014_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.05.2015",
+      "desa": "Ranterejo",
+      "kecamatan": "Klirong",
+      "tipe": "desa",
+      "file": "bmkg_33.05.05.2015_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.05.2016",
+      "desa": "Wotbuwono",
+      "kecamatan": "Klirong",
+      "tipe": "desa",
+      "file": "bmkg_33.05.05.2016_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.05.2017",
+      "desa": "Tambakagung",
+      "kecamatan": "Klirong",
+      "tipe": "desa",
+      "file": "bmkg_33.05.05.2017_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.05.2018",
+      "desa": "Sitirejo",
+      "kecamatan": "Klirong",
+      "tipe": "desa",
+      "file": "bmkg_33.05.05.2018_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.05.2019",
+      "desa": "Gadungrejo",
+      "kecamatan": "Klirong",
+      "tipe": "desa",
+      "file": "bmkg_33.05.05.2019_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.05.2020",
+      "desa": "Dorowati",
+      "kecamatan": "Klirong",
+      "tipe": "desa",
+      "file": "bmkg_33.05.05.2020_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.05.2021",
+      "desa": "Bumiharjo",
+      "kecamatan": "Klirong",
+      "tipe": "desa",
+      "file": "bmkg_33.05.05.2021_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.05.2022",
+      "desa": "Kebadongan",
+      "kecamatan": "Klirong",
+      "tipe": "desa",
+      "file": "bmkg_33.05.05.2022_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.05.2023",
+      "desa": "Podoluhur",
+      "kecamatan": "Klirong",
+      "tipe": "desa",
+      "file": "bmkg_33.05.05.2023_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.05.2024",
+      "desa": "Kedungwinangun",
+      "kecamatan": "Klirong",
+      "tipe": "desa",
+      "file": "bmkg_33.05.05.2024_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.06.2001",
+      "desa": "Ayamputih",
+      "kecamatan": "Buluspesantren",
+      "tipe": "desa",
+      "file": "bmkg_33.05.06.2001_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.06.2002",
+      "desa": "Setrojenar",
+      "kecamatan": "Buluspesantren",
+      "tipe": "desa",
+      "file": "bmkg_33.05.06.2002_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.06.2003",
+      "desa": "Brecong",
+      "kecamatan": "Buluspesantren",
+      "tipe": "desa",
+      "file": "bmkg_33.05.06.2003_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.06.2004",
+      "desa": "Banjurpasar",
+      "kecamatan": "Buluspesantren",
+      "tipe": "desa",
+      "file": "bmkg_33.05.06.2004_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.06.2005",
+      "desa": "Indrosari",
+      "kecamatan": "Buluspesantren",
+      "tipe": "desa",
+      "file": "bmkg_33.05.06.2005_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.06.2006",
+      "desa": "Buluspesantren",
+      "kecamatan": "Buluspesantren",
+      "tipe": "desa",
+      "file": "bmkg_33.05.06.2006_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.06.2007",
+      "desa": "Banjurmukadan",
+      "kecamatan": "Buluspesantren",
+      "tipe": "desa",
+      "file": "bmkg_33.05.06.2007_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.06.2008",
+      "desa": "Waluyo",
+      "kecamatan": "Buluspesantren",
+      "tipe": "desa",
+      "file": "bmkg_33.05.06.2008_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.06.2009",
+      "desa": "Bocor",
+      "kecamatan": "Buluspesantren",
+      "tipe": "desa",
+      "file": "bmkg_33.05.06.2009_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.06.2010",
+      "desa": "Maduretno",
+      "kecamatan": "Buluspesantren",
+      "tipe": "desa",
+      "file": "bmkg_33.05.06.2010_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.06.2011",
+      "desa": "Ambalkumolo",
+      "kecamatan": "Buluspesantren",
+      "tipe": "desa",
+      "file": "bmkg_33.05.06.2011_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.06.2012",
+      "desa": "Rantewringin",
+      "kecamatan": "Buluspesantren",
+      "tipe": "desa",
+      "file": "bmkg_33.05.06.2012_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.06.2013",
+      "desa": "Tambakrejo",
+      "kecamatan": "Buluspesantren",
+      "tipe": "desa",
+      "file": "bmkg_33.05.06.2013_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.06.2014",
+      "desa": "Sangubanyu",
+      "kecamatan": "Buluspesantren",
+      "tipe": "desa",
+      "file": "bmkg_33.05.06.2014_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.06.2015",
+      "desa": "Arjowinangun",
+      "kecamatan": "Buluspesantren",
+      "tipe": "desa",
+      "file": "bmkg_33.05.06.2015_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.06.2016",
+      "desa": "Ampih",
+      "kecamatan": "Buluspesantren",
+      "tipe": "desa",
+      "file": "bmkg_33.05.06.2016_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.06.2017",
+      "desa": "Jogopaten",
+      "kecamatan": "Buluspesantren",
+      "tipe": "desa",
+      "file": "bmkg_33.05.06.2017_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.06.2018",
+      "desa": "Kloposawit",
+      "kecamatan": "Buluspesantren",
+      "tipe": "desa",
+      "file": "bmkg_33.05.06.2018_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.06.2019",
+      "desa": "Sidomoro",
+      "kecamatan": "Buluspesantren",
+      "tipe": "desa",
+      "file": "bmkg_33.05.06.2019_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.06.2020",
+      "desa": "Tanjungrejo",
+      "kecamatan": "Buluspesantren",
+      "tipe": "desa",
+      "file": "bmkg_33.05.06.2020_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.06.2021",
+      "desa": "Tanjungsari",
+      "kecamatan": "Buluspesantren",
+      "tipe": "desa",
+      "file": "bmkg_33.05.06.2021_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.07.2001",
+      "desa": "Entak",
+      "kecamatan": "Ambal",
+      "tipe": "desa",
+      "file": "bmkg_33.05.07.2001_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.07.2002",
+      "desa": "Plempukankembaran",
+      "kecamatan": "Ambal",
+      "tipe": "desa",
+      "file": "bmkg_33.05.07.2002_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.07.2003",
+      "desa": "Kenoyojayan",
+      "kecamatan": "Ambal",
+      "tipe": "desa",
+      "file": "bmkg_33.05.07.2003_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.07.2004",
+      "desa": "Ambalresmi",
+      "kecamatan": "Ambal",
+      "tipe": "desa",
+      "file": "bmkg_33.05.07.2004_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.07.2005",
+      "desa": "Kaibonpetangkuran",
+      "kecamatan": "Ambal",
+      "tipe": "desa",
+      "file": "bmkg_33.05.07.2005_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.07.2006",
+      "desa": "Kaibon",
+      "kecamatan": "Ambal",
+      "tipe": "desa",
+      "file": "bmkg_33.05.07.2006_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.07.2007",
+      "desa": "Sumberjati",
+      "kecamatan": "Ambal",
+      "tipe": "desa",
+      "file": "bmkg_33.05.07.2007_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.07.2008",
+      "desa": "Blengorwetan",
+      "kecamatan": "Ambal",
+      "tipe": "desa",
+      "file": "bmkg_33.05.07.2008_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.07.2009",
+      "desa": "Blengorkulon",
+      "kecamatan": "Ambal",
+      "tipe": "desa",
+      "file": "bmkg_33.05.07.2009_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.07.2010",
+      "desa": "Benerwetan",
+      "kecamatan": "Ambal",
+      "tipe": "desa",
+      "file": "bmkg_33.05.07.2010_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.07.2011",
+      "desa": "Benerkulon",
+      "kecamatan": "Ambal",
+      "tipe": "desa",
+      "file": "bmkg_33.05.07.2011_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.07.2012",
+      "desa": "Ambalkliwonan",
+      "kecamatan": "Ambal",
+      "tipe": "desa",
+      "file": "bmkg_33.05.07.2012_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.07.2013",
+      "desa": "Pasarsenen",
+      "kecamatan": "Ambal",
+      "tipe": "desa",
+      "file": "bmkg_33.05.07.2013_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.07.2014",
+      "desa": "Pucangan",
+      "kecamatan": "Ambal",
+      "tipe": "desa",
+      "file": "bmkg_33.05.07.2014_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.07.2015",
+      "desa": "Ambalkebrek",
+      "kecamatan": "Ambal",
+      "tipe": "desa",
+      "file": "bmkg_33.05.07.2015_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.07.2016",
+      "desa": "Gondanglegi",
+      "kecamatan": "Ambal",
+      "tipe": "desa",
+      "file": "bmkg_33.05.07.2016_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.07.2017",
+      "desa": "Banjarsari",
+      "kecamatan": "Ambal",
+      "tipe": "desa",
+      "file": "bmkg_33.05.07.2017_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.07.2018",
+      "desa": "Lajer",
+      "kecamatan": "Ambal",
+      "tipe": "desa",
+      "file": "bmkg_33.05.07.2018_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.07.2019",
+      "desa": "Singosari",
+      "kecamatan": "Ambal",
+      "tipe": "desa",
+      "file": "bmkg_33.05.07.2019_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.07.2020",
+      "desa": "Sidoluhur",
+      "kecamatan": "Ambal",
+      "tipe": "desa",
+      "file": "bmkg_33.05.07.2020_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.07.2021",
+      "desa": "Sinungrejo",
+      "kecamatan": "Ambal",
+      "tipe": "desa",
+      "file": "bmkg_33.05.07.2021_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.07.2022",
+      "desa": "Ambarwinangun",
+      "kecamatan": "Ambal",
+      "tipe": "desa",
+      "file": "bmkg_33.05.07.2022_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.07.2023",
+      "desa": "Peneket",
+      "kecamatan": "Ambal",
+      "tipe": "desa",
+      "file": "bmkg_33.05.07.2023_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.07.2024",
+      "desa": "Sidorejo",
+      "kecamatan": "Ambal",
+      "tipe": "desa",
+      "file": "bmkg_33.05.07.2024_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.07.2025",
+      "desa": "Sidomulyo",
+      "kecamatan": "Ambal",
+      "tipe": "desa",
+      "file": "bmkg_33.05.07.2025_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.07.2026",
+      "desa": "Sidomukti",
+      "kecamatan": "Ambal",
+      "tipe": "desa",
+      "file": "bmkg_33.05.07.2026_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.07.2027",
+      "desa": "Prasutan",
+      "kecamatan": "Ambal",
+      "tipe": "desa",
+      "file": "bmkg_33.05.07.2027_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.07.2028",
+      "desa": "Kradenan",
+      "kecamatan": "Ambal",
+      "tipe": "desa",
+      "file": "bmkg_33.05.07.2028_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.07.2029",
+      "desa": "Pagedangan",
+      "kecamatan": "Ambal",
+      "tipe": "desa",
+      "file": "bmkg_33.05.07.2029_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.07.2030",
+      "desa": "Surobayan",
+      "kecamatan": "Ambal",
+      "tipe": "desa",
+      "file": "bmkg_33.05.07.2030_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.07.2031",
+      "desa": "Dukuhrejosari",
+      "kecamatan": "Ambal",
+      "tipe": "desa",
+      "file": "bmkg_33.05.07.2031_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.07.2032",
+      "desa": "Kembangsawit",
+      "kecamatan": "Ambal",
+      "tipe": "desa",
+      "file": "bmkg_33.05.07.2032_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.08.2001",
+      "desa": "Miritpetikusan",
+      "kecamatan": "Mirit",
+      "tipe": "desa",
+      "file": "bmkg_33.05.08.2001_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.08.2002",
+      "desa": "Tlogodepok",
+      "kecamatan": "Mirit",
+      "tipe": "desa",
+      "file": "bmkg_33.05.08.2002_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.08.2003",
+      "desa": "Mirit",
+      "kecamatan": "Mirit",
+      "tipe": "desa",
+      "file": "bmkg_33.05.08.2003_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.08.2004",
+      "desa": "Tlogopragoto",
+      "kecamatan": "Mirit",
+      "tipe": "desa",
+      "file": "bmkg_33.05.08.2004_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.08.2005",
+      "desa": "Lembupurwo",
+      "kecamatan": "Mirit",
+      "tipe": "desa",
+      "file": "bmkg_33.05.08.2005_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.08.2006",
+      "desa": "Wiromartan",
+      "kecamatan": "Mirit",
+      "tipe": "desa",
+      "file": "bmkg_33.05.08.2006_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.08.2007",
+      "desa": "Rowo",
+      "kecamatan": "Mirit",
+      "tipe": "desa",
+      "file": "bmkg_33.05.08.2007_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.08.2008",
+      "desa": "Singoyudan",
+      "kecamatan": "Mirit",
+      "tipe": "desa",
+      "file": "bmkg_33.05.08.2008_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.08.2009",
+      "desa": "Wergonayan",
+      "kecamatan": "Mirit",
+      "tipe": "desa",
+      "file": "bmkg_33.05.08.2009_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.08.2010",
+      "desa": "Selotumpeng",
+      "kecamatan": "Mirit",
+      "tipe": "desa",
+      "file": "bmkg_33.05.08.2010_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.08.2011",
+      "desa": "Sitibentar",
+      "kecamatan": "Mirit",
+      "tipe": "desa",
+      "file": "bmkg_33.05.08.2011_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.08.2012",
+      "desa": "Karanggede",
+      "kecamatan": "Mirit",
+      "tipe": "desa",
+      "file": "bmkg_33.05.08.2012_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.08.2013",
+      "desa": "Kertodeso",
+      "kecamatan": "Mirit",
+      "tipe": "desa",
+      "file": "bmkg_33.05.08.2013_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.08.2014",
+      "desa": "Patukrejomulyo",
+      "kecamatan": "Mirit",
+      "tipe": "desa",
+      "file": "bmkg_33.05.08.2014_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.08.2015",
+      "desa": "Patukgawemulyo",
+      "kecamatan": "Mirit",
+      "tipe": "desa",
+      "file": "bmkg_33.05.08.2015_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.08.2016",
+      "desa": "Mangunranan",
+      "kecamatan": "Mirit",
+      "tipe": "desa",
+      "file": "bmkg_33.05.08.2016_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.08.2017",
+      "desa": "Pekutan",
+      "kecamatan": "Mirit",
+      "tipe": "desa",
+      "file": "bmkg_33.05.08.2017_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.08.2018",
+      "desa": "Wirogaten",
+      "kecamatan": "Mirit",
+      "tipe": "desa",
+      "file": "bmkg_33.05.08.2018_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.08.2019",
+      "desa": "Winong",
+      "kecamatan": "Mirit",
+      "tipe": "desa",
+      "file": "bmkg_33.05.08.2019_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.08.2020",
+      "desa": "Ngabean",
+      "kecamatan": "Mirit",
+      "tipe": "desa",
+      "file": "bmkg_33.05.08.2020_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.08.2021",
+      "desa": "Sarwogadung",
+      "kecamatan": "Mirit",
+      "tipe": "desa",
+      "file": "bmkg_33.05.08.2021_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.08.2022",
+      "desa": "Krubungan",
+      "kecamatan": "Mirit",
+      "tipe": "desa",
+      "file": "bmkg_33.05.08.2022_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.09.2001",
+      "desa": "Tersobo",
+      "kecamatan": "Prembun",
+      "tipe": "desa",
+      "file": "bmkg_33.05.09.2001_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.09.2002",
+      "desa": "Prembun",
+      "kecamatan": "Prembun",
+      "tipe": "desa",
+      "file": "bmkg_33.05.09.2002_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.09.2003",
+      "desa": "Kabekelan",
+      "kecamatan": "Prembun",
+      "tipe": "desa",
+      "file": "bmkg_33.05.09.2003_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.09.2004",
+      "desa": "Tunggalroso",
+      "kecamatan": "Prembun",
+      "tipe": "desa",
+      "file": "bmkg_33.05.09.2004_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.09.2005",
+      "desa": "Kedungwaru",
+      "kecamatan": "Prembun",
+      "tipe": "desa",
+      "file": "bmkg_33.05.09.2005_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.09.2006",
+      "desa": "Bagung",
+      "kecamatan": "Prembun",
+      "tipe": "desa",
+      "file": "bmkg_33.05.09.2006_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.09.2007",
+      "desa": "Sidogede",
+      "kecamatan": "Prembun",
+      "tipe": "desa",
+      "file": "bmkg_33.05.09.2007_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.09.2008",
+      "desa": "Sembirkadipaten",
+      "kecamatan": "Prembun",
+      "tipe": "desa",
+      "file": "bmkg_33.05.09.2008_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.09.2009",
+      "desa": "Kedungbulus",
+      "kecamatan": "Prembun",
+      "tipe": "desa",
+      "file": "bmkg_33.05.09.2009_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.09.2010",
+      "desa": "Mulyosri",
+      "kecamatan": "Prembun",
+      "tipe": "desa",
+      "file": "bmkg_33.05.09.2010_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.09.2011",
+      "desa": "Pesuningan",
+      "kecamatan": "Prembun",
+      "tipe": "desa",
+      "file": "bmkg_33.05.09.2011_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.09.2012",
+      "desa": "Pecarikan",
+      "kecamatan": "Prembun",
+      "tipe": "desa",
+      "file": "bmkg_33.05.09.2012_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.09.2013",
+      "desa": "Kabuaran",
+      "kecamatan": "Prembun",
+      "tipe": "desa",
+      "file": "bmkg_33.05.09.2013_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.10.2001",
+      "desa": "Pekunden",
+      "kecamatan": "Kutowinangun",
+      "tipe": "desa",
+      "file": "bmkg_33.05.10.2001_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.10.2002",
+      "desa": "Tanjungmeru",
+      "kecamatan": "Kutowinangun",
+      "tipe": "desa",
+      "file": "bmkg_33.05.10.2002_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.10.2003",
+      "desa": "Kuwarisan",
+      "kecamatan": "Kutowinangun",
+      "tipe": "desa",
+      "file": "bmkg_33.05.10.2003_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.10.2004",
+      "desa": "Kutowinangun",
+      "kecamatan": "Kutowinangun",
+      "tipe": "desa",
+      "file": "bmkg_33.05.10.2004_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.10.2005",
+      "desa": "Lundong",
+      "kecamatan": "Kutowinangun",
+      "tipe": "desa",
+      "file": "bmkg_33.05.10.2005_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.10.2006",
+      "desa": "Mekarsari",
+      "kecamatan": "Kutowinangun",
+      "tipe": "desa",
+      "file": "bmkg_33.05.10.2006_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.10.2007",
+      "desa": "Babadsari",
+      "kecamatan": "Kutowinangun",
+      "tipe": "desa",
+      "file": "bmkg_33.05.10.2007_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.10.2008",
+      "desa": "Ungaran",
+      "kecamatan": "Kutowinangun",
+      "tipe": "desa",
+      "file": "bmkg_33.05.10.2008_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.10.2009",
+      "desa": "Mrinen",
+      "kecamatan": "Kutowinangun",
+      "tipe": "desa",
+      "file": "bmkg_33.05.10.2009_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.10.2010",
+      "desa": "Pejagatan",
+      "kecamatan": "Kutowinangun",
+      "tipe": "desa",
+      "file": "bmkg_33.05.10.2010_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.10.2011",
+      "desa": "Triwarno",
+      "kecamatan": "Kutowinangun",
+      "tipe": "desa",
+      "file": "bmkg_33.05.10.2011_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.10.2012",
+      "desa": "Korowelang",
+      "kecamatan": "Kutowinangun",
+      "tipe": "desa",
+      "file": "bmkg_33.05.10.2012_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.10.2013",
+      "desa": "Jlegiwinangun",
+      "kecamatan": "Kutowinangun",
+      "tipe": "desa",
+      "file": "bmkg_33.05.10.2013_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.10.2014",
+      "desa": "Lumbu",
+      "kecamatan": "Kutowinangun",
+      "tipe": "desa",
+      "file": "bmkg_33.05.10.2014_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.10.2015",
+      "desa": "Tanjungsari",
+      "kecamatan": "Kutowinangun",
+      "tipe": "desa",
+      "file": "bmkg_33.05.10.2015_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.10.2016",
+      "desa": "Kaliputih",
+      "kecamatan": "Kutowinangun",
+      "tipe": "desa",
+      "file": "bmkg_33.05.10.2016_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.10.2017",
+      "desa": "Tanjungseto",
+      "kecamatan": "Kutowinangun",
+      "tipe": "desa",
+      "file": "bmkg_33.05.10.2017_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.10.2018",
+      "desa": "Pesalakan",
+      "kecamatan": "Kutowinangun",
+      "tipe": "desa",
+      "file": "bmkg_33.05.10.2018_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.10.2019",
+      "desa": "Karangsari",
+      "kecamatan": "Kutowinangun",
+      "tipe": "desa",
+      "file": "bmkg_33.05.10.2019_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.11.2002",
+      "desa": "Surotrunan",
+      "kecamatan": "Alian",
+      "tipe": "desa",
+      "file": "bmkg_33.05.11.2002_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.11.2003",
+      "desa": "Kambangsari",
+      "kecamatan": "Alian",
+      "tipe": "desa",
+      "file": "bmkg_33.05.11.2003_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.11.2004",
+      "desa": "Jatimulyo",
+      "kecamatan": "Alian",
+      "tipe": "desa",
+      "file": "bmkg_33.05.11.2004_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.11.2005",
+      "desa": "Tanuharjo",
+      "kecamatan": "Alian",
+      "tipe": "desa",
+      "file": "bmkg_33.05.11.2005_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.11.2006",
+      "desa": "Karangtanjung",
+      "kecamatan": "Alian",
+      "tipe": "desa",
+      "file": "bmkg_33.05.11.2006_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.11.2007",
+      "desa": "Kemangguan",
+      "kecamatan": "Alian",
+      "tipe": "desa",
+      "file": "bmkg_33.05.11.2007_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.11.2008",
+      "desa": "Kalijaya",
+      "kecamatan": "Alian",
+      "tipe": "desa",
+      "file": "bmkg_33.05.11.2008_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.11.2009",
+      "desa": "Karangkembang",
+      "kecamatan": "Alian",
+      "tipe": "desa",
+      "file": "bmkg_33.05.11.2009_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.11.2010",
+      "desa": "Seliling",
+      "kecamatan": "Alian",
+      "tipe": "desa",
+      "file": "bmkg_33.05.11.2010_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.11.2011",
+      "desa": "Tlogowulung",
+      "kecamatan": "Alian",
+      "tipe": "desa",
+      "file": "bmkg_33.05.11.2011_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.11.2012",
+      "desa": "Kaliputih",
+      "kecamatan": "Alian",
+      "tipe": "desa",
+      "file": "bmkg_33.05.11.2012_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.11.2013",
+      "desa": "Wonokromo",
+      "kecamatan": "Alian",
+      "tipe": "desa",
+      "file": "bmkg_33.05.11.2013_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.11.2014",
+      "desa": "Sawangan",
+      "kecamatan": "Alian",
+      "tipe": "desa",
+      "file": "bmkg_33.05.11.2014_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.11.2015",
+      "desa": "Kalirancang",
+      "kecamatan": "Alian",
+      "tipe": "desa",
+      "file": "bmkg_33.05.11.2015_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.11.2016",
+      "desa": "Krakal",
+      "kecamatan": "Alian",
+      "tipe": "desa",
+      "file": "bmkg_33.05.11.2016_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.12.1010",
+      "desa": "Selang",
+      "kecamatan": "Kebumen",
+      "tipe": "kelurahan",
+      "file": "bmkg_33.05.12.1010_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.12.1012",
+      "desa": "Tamanwinangun",
+      "kecamatan": "Kebumen",
+      "tipe": "kelurahan",
+      "file": "bmkg_33.05.12.1012_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.12.1013",
+      "desa": "Panjer",
+      "kecamatan": "Kebumen",
+      "tipe": "kelurahan",
+      "file": "bmkg_33.05.12.1013_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.12.1024",
+      "desa": "Kebumen",
+      "kecamatan": "Kebumen",
+      "tipe": "kelurahan",
+      "file": "bmkg_33.05.12.1024_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.12.1026",
+      "desa": "Bumirejo",
+      "kecamatan": "Kebumen",
+      "tipe": "kelurahan",
+      "file": "bmkg_33.05.12.1026_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.12.2001",
+      "desa": "Muktisari",
+      "kecamatan": "Kebumen",
+      "tipe": "desa",
+      "file": "bmkg_33.05.12.2001_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.12.2002",
+      "desa": "Murtirejo",
+      "kecamatan": "Kebumen",
+      "tipe": "desa",
+      "file": "bmkg_33.05.12.2002_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.12.2003",
+      "desa": "Depokrejo",
+      "kecamatan": "Kebumen",
+      "tipe": "desa",
+      "file": "bmkg_33.05.12.2003_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.12.2004",
+      "desa": "Mengkowo",
+      "kecamatan": "Kebumen",
+      "tipe": "desa",
+      "file": "bmkg_33.05.12.2004_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.12.2005",
+      "desa": "Gesikan",
+      "kecamatan": "Kebumen",
+      "tipe": "desa",
+      "file": "bmkg_33.05.12.2005_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.12.2006",
+      "desa": "Kalibagor",
+      "kecamatan": "Kebumen",
+      "tipe": "desa",
+      "file": "bmkg_33.05.12.2006_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.12.2007",
+      "desa": "Argopeni",
+      "kecamatan": "Kebumen",
+      "tipe": "desa",
+      "file": "bmkg_33.05.12.2007_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.12.2008",
+      "desa": "Jatisari",
+      "kecamatan": "Kebumen",
+      "tipe": "desa",
+      "file": "bmkg_33.05.12.2008_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.12.2009",
+      "desa": "Kalirejo",
+      "kecamatan": "Kebumen",
+      "tipe": "desa",
+      "file": "bmkg_33.05.12.2009_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.12.2011",
+      "desa": "Adikarso",
+      "kecamatan": "Kebumen",
+      "tipe": "desa",
+      "file": "bmkg_33.05.12.2011_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.12.2014",
+      "desa": "Kembaran",
+      "kecamatan": "Kebumen",
+      "tipe": "desa",
+      "file": "bmkg_33.05.12.2014_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.12.2015",
+      "desa": "Sumberadi",
+      "kecamatan": "Kebumen",
+      "tipe": "desa",
+      "file": "bmkg_33.05.12.2015_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.12.2016",
+      "desa": "Wonosari",
+      "kecamatan": "Kebumen",
+      "tipe": "desa",
+      "file": "bmkg_33.05.12.2016_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.12.2017",
+      "desa": "Roworejo",
+      "kecamatan": "Kebumen",
+      "tipe": "desa",
+      "file": "bmkg_33.05.12.2017_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.12.2018",
+      "desa": "Tanahsari",
+      "kecamatan": "Kebumen",
+      "tipe": "desa",
+      "file": "bmkg_33.05.12.2018_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.12.2019",
+      "desa": "Bandung",
+      "kecamatan": "Kebumen",
+      "tipe": "desa",
+      "file": "bmkg_33.05.12.2019_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.12.2020",
+      "desa": "Candimulyo",
+      "kecamatan": "Kebumen",
+      "tipe": "desa",
+      "file": "bmkg_33.05.12.2020_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.12.2021",
+      "desa": "Kalijirek",
+      "kecamatan": "Kebumen",
+      "tipe": "desa",
+      "file": "bmkg_33.05.12.2021_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.12.2022",
+      "desa": "Candiwulan",
+      "kecamatan": "Kebumen",
+      "tipe": "desa",
+      "file": "bmkg_33.05.12.2022_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.12.2023",
+      "desa": "Kawedusan",
+      "kecamatan": "Kebumen",
+      "tipe": "desa",
+      "file": "bmkg_33.05.12.2023_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.12.2025",
+      "desa": "Kutosari",
+      "kecamatan": "Kebumen",
+      "tipe": "desa",
+      "file": "bmkg_33.05.12.2025_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.12.2027",
+      "desa": "Gemeksekti",
+      "kecamatan": "Kebumen",
+      "tipe": "desa",
+      "file": "bmkg_33.05.12.2027_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.12.2028",
+      "desa": "Karangsari",
+      "kecamatan": "Kebumen",
+      "tipe": "desa",
+      "file": "bmkg_33.05.12.2028_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.12.2029",
+      "desa": "Jemur",
+      "kecamatan": "Kebumen",
+      "tipe": "desa",
+      "file": "bmkg_33.05.12.2029_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.13.2001",
+      "desa": "Logede",
+      "kecamatan": "Pejagoan",
+      "tipe": "desa",
+      "file": "bmkg_33.05.13.2001_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.13.2002",
+      "desa": "Kuwayuhan",
+      "kecamatan": "Pejagoan",
+      "tipe": "desa",
+      "file": "bmkg_33.05.13.2002_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.13.2003",
+      "desa": "Kedawung",
+      "kecamatan": "Pejagoan",
+      "tipe": "desa",
+      "file": "bmkg_33.05.13.2003_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.13.2004",
+      "desa": "Pejagoan",
+      "kecamatan": "Pejagoan",
+      "tipe": "desa",
+      "file": "bmkg_33.05.13.2004_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.13.2005",
+      "desa": "Kebulusan",
+      "kecamatan": "Pejagoan",
+      "tipe": "desa",
+      "file": "bmkg_33.05.13.2005_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.13.2006",
+      "desa": "Aditirto",
+      "kecamatan": "Pejagoan",
+      "tipe": "desa",
+      "file": "bmkg_33.05.13.2006_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.13.2007",
+      "desa": "Karangpoh",
+      "kecamatan": "Pejagoan",
+      "tipe": "desa",
+      "file": "bmkg_33.05.13.2007_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.13.2008",
+      "desa": "Jemur",
+      "kecamatan": "Pejagoan",
+      "tipe": "desa",
+      "file": "bmkg_33.05.13.2008_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.13.2009",
+      "desa": "Prigi",
+      "kecamatan": "Pejagoan",
+      "tipe": "desa",
+      "file": "bmkg_33.05.13.2009_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.13.2010",
+      "desa": "Kebagoran",
+      "kecamatan": "Pejagoan",
+      "tipe": "desa",
+      "file": "bmkg_33.05.13.2010_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.13.2011",
+      "desa": "Pengaringan",
+      "kecamatan": "Pejagoan",
+      "tipe": "desa",
+      "file": "bmkg_33.05.13.2011_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.13.2012",
+      "desa": "Peniron",
+      "kecamatan": "Pejagoan",
+      "tipe": "desa",
+      "file": "bmkg_33.05.13.2012_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.13.2013",
+      "desa": "Watulawang",
+      "kecamatan": "Pejagoan",
+      "tipe": "desa",
+      "file": "bmkg_33.05.13.2013_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.14.2001",
+      "desa": "Menganti",
+      "kecamatan": "Sruweng",
+      "tipe": "desa",
+      "file": "bmkg_33.05.14.2001_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.14.2002",
+      "desa": "Trikarso",
+      "kecamatan": "Sruweng",
+      "tipe": "desa",
+      "file": "bmkg_33.05.14.2002_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.14.2003",
+      "desa": "Sidoharjo",
+      "kecamatan": "Sruweng",
+      "tipe": "desa",
+      "file": "bmkg_33.05.14.2003_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.14.2004",
+      "desa": "Giwangretno",
+      "kecamatan": "Sruweng",
+      "tipe": "desa",
+      "file": "bmkg_33.05.14.2004_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.14.2005",
+      "desa": "Jabres",
+      "kecamatan": "Sruweng",
+      "tipe": "desa",
+      "file": "bmkg_33.05.14.2005_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.14.2006",
+      "desa": "Sruweng",
+      "kecamatan": "Sruweng",
+      "tipe": "desa",
+      "file": "bmkg_33.05.14.2006_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.14.2007",
+      "desa": "Karanggedang",
+      "kecamatan": "Sruweng",
+      "tipe": "desa",
+      "file": "bmkg_33.05.14.2007_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.14.2008",
+      "desa": "Purwodeso",
+      "kecamatan": "Sruweng",
+      "tipe": "desa",
+      "file": "bmkg_33.05.14.2008_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.14.2009",
+      "desa": "Klepusanggar",
+      "kecamatan": "Sruweng",
+      "tipe": "desa",
+      "file": "bmkg_33.05.14.2009_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.14.2010",
+      "desa": "Tanggeran",
+      "kecamatan": "Sruweng",
+      "tipe": "desa",
+      "file": "bmkg_33.05.14.2010_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.14.2011",
+      "desa": "Karangsari",
+      "kecamatan": "Sruweng",
+      "tipe": "desa",
+      "file": "bmkg_33.05.14.2011_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.14.2012",
+      "desa": "Karangpule",
+      "kecamatan": "Sruweng",
+      "tipe": "desa",
+      "file": "bmkg_33.05.14.2012_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.14.2013",
+      "desa": "Pakuran",
+      "kecamatan": "Sruweng",
+      "tipe": "desa",
+      "file": "bmkg_33.05.14.2013_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.14.2014",
+      "desa": "Pengempon",
+      "kecamatan": "Sruweng",
+      "tipe": "desa",
+      "file": "bmkg_33.05.14.2014_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.14.2015",
+      "desa": "Kejawang",
+      "kecamatan": "Sruweng",
+      "tipe": "desa",
+      "file": "bmkg_33.05.14.2015_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.14.2016",
+      "desa": "Karangjambu",
+      "kecamatan": "Sruweng",
+      "tipe": "desa",
+      "file": "bmkg_33.05.14.2016_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.14.2017",
+      "desa": "Sidoagung",
+      "kecamatan": "Sruweng",
+      "tipe": "desa",
+      "file": "bmkg_33.05.14.2017_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.14.2018",
+      "desa": "Penusupan",
+      "kecamatan": "Sruweng",
+      "tipe": "desa",
+      "file": "bmkg_33.05.14.2018_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.14.2019",
+      "desa": "Donosari",
+      "kecamatan": "Sruweng",
+      "tipe": "desa",
+      "file": "bmkg_33.05.14.2019_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.14.2020",
+      "desa": "Pandansari",
+      "kecamatan": "Sruweng",
+      "tipe": "desa",
+      "file": "bmkg_33.05.14.2020_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.14.2021",
+      "desa": "Condongcampur",
+      "kecamatan": "Sruweng",
+      "tipe": "desa",
+      "file": "bmkg_33.05.14.2021_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.15.2001",
+      "desa": "Sugihwaras",
+      "kecamatan": "Adimulyo",
+      "tipe": "desa",
+      "file": "bmkg_33.05.15.2001_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.15.2002",
+      "desa": "Tambaharjo",
+      "kecamatan": "Adimulyo",
+      "tipe": "desa",
+      "file": "bmkg_33.05.15.2002_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.15.2003",
+      "desa": "Tepakyang",
+      "kecamatan": "Adimulyo",
+      "tipe": "desa",
+      "file": "bmkg_33.05.15.2003_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.15.2004",
+      "desa": "Sidomulyo",
+      "kecamatan": "Adimulyo",
+      "tipe": "desa",
+      "file": "bmkg_33.05.15.2004_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.15.2005",
+      "desa": "Wajasari",
+      "kecamatan": "Adimulyo",
+      "tipe": "desa",
+      "file": "bmkg_33.05.15.2005_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.15.2006",
+      "desa": "Candiwulan",
+      "kecamatan": "Adimulyo",
+      "tipe": "desa",
+      "file": "bmkg_33.05.15.2006_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.15.2007",
+      "desa": "Adikarto",
+      "kecamatan": "Adimulyo",
+      "tipe": "desa",
+      "file": "bmkg_33.05.15.2007_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.15.2008",
+      "desa": "Adimulyo",
+      "kecamatan": "Adimulyo",
+      "tipe": "desa",
+      "file": "bmkg_33.05.15.2008_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.15.2009",
+      "desa": "Temanggal",
+      "kecamatan": "Adimulyo",
+      "tipe": "desa",
+      "file": "bmkg_33.05.15.2009_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.15.2010",
+      "desa": "Joho",
+      "kecamatan": "Adimulyo",
+      "tipe": "desa",
+      "file": "bmkg_33.05.15.2010_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.15.2011",
+      "desa": "Adiluhur",
+      "kecamatan": "Adimulyo",
+      "tipe": "desa",
+      "file": "bmkg_33.05.15.2011_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.15.2012",
+      "desa": "Tegalsari",
+      "kecamatan": "Adimulyo",
+      "tipe": "desa",
+      "file": "bmkg_33.05.15.2012_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.15.2013",
+      "desa": "Sekarteja",
+      "kecamatan": "Adimulyo",
+      "tipe": "desa",
+      "file": "bmkg_33.05.15.2013_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.15.2014",
+      "desa": "Kemujan",
+      "kecamatan": "Adimulyo",
+      "tipe": "desa",
+      "file": "bmkg_33.05.15.2014_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.15.2015",
+      "desa": "Mangunharjo",
+      "kecamatan": "Adimulyo",
+      "tipe": "desa",
+      "file": "bmkg_33.05.15.2015_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.15.2016",
+      "desa": "Banyurata",
+      "kecamatan": "Adimulyo",
+      "tipe": "desa",
+      "file": "bmkg_33.05.15.2016_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.15.2017",
+      "desa": "Meles",
+      "kecamatan": "Adimulyo",
+      "tipe": "desa",
+      "file": "bmkg_33.05.15.2017_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.15.2018",
+      "desa": "Caruban",
+      "kecamatan": "Adimulyo",
+      "tipe": "desa",
+      "file": "bmkg_33.05.15.2018_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.15.2019",
+      "desa": "Bonjok",
+      "kecamatan": "Adimulyo",
+      "tipe": "desa",
+      "file": "bmkg_33.05.15.2019_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.15.2020",
+      "desa": "Arjomulyo",
+      "kecamatan": "Adimulyo",
+      "tipe": "desa",
+      "file": "bmkg_33.05.15.2020_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.15.2021",
+      "desa": "Arjosari",
+      "kecamatan": "Adimulyo",
+      "tipe": "desa",
+      "file": "bmkg_33.05.15.2021_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.15.2022",
+      "desa": "Pekuwon",
+      "kecamatan": "Adimulyo",
+      "tipe": "desa",
+      "file": "bmkg_33.05.15.2022_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.15.2023",
+      "desa": "Sidomukti",
+      "kecamatan": "Adimulyo",
+      "tipe": "desa",
+      "file": "bmkg_33.05.15.2023_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.16.2001",
+      "desa": "Kamulyan",
+      "kecamatan": "Kuwarasan",
+      "tipe": "desa",
+      "file": "bmkg_33.05.16.2001_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.16.2002",
+      "desa": "Sidomukti",
+      "kecamatan": "Kuwarasan",
+      "tipe": "desa",
+      "file": "bmkg_33.05.16.2002_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.16.2003",
+      "desa": "Tambaksari",
+      "kecamatan": "Kuwarasan",
+      "tipe": "desa",
+      "file": "bmkg_33.05.16.2003_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.16.2004",
+      "desa": "Kalipurwo",
+      "kecamatan": "Kuwarasan",
+      "tipe": "desa",
+      "file": "bmkg_33.05.16.2004_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.16.2005",
+      "desa": "Purwodadi",
+      "kecamatan": "Kuwarasan",
+      "tipe": "desa",
+      "file": "bmkg_33.05.16.2005_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.16.2006",
+      "desa": "Pondokgebangsari",
+      "kecamatan": "Kuwarasan",
+      "tipe": "desa",
+      "file": "bmkg_33.05.16.2006_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.16.2007",
+      "desa": "Kuwarasan",
+      "kecamatan": "Kuwarasan",
+      "tipe": "desa",
+      "file": "bmkg_33.05.16.2007_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.16.2008",
+      "desa": "Harjodowo",
+      "kecamatan": "Kuwarasan",
+      "tipe": "desa",
+      "file": "bmkg_33.05.16.2008_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.16.2009",
+      "desa": "Lemahduwur",
+      "kecamatan": "Kuwarasan",
+      "tipe": "desa",
+      "file": "bmkg_33.05.16.2009_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.16.2010",
+      "desa": "Madureso",
+      "kecamatan": "Kuwarasan",
+      "tipe": "desa",
+      "file": "bmkg_33.05.16.2010_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.16.2011",
+      "desa": "Mangli",
+      "kecamatan": "Kuwarasan",
+      "tipe": "desa",
+      "file": "bmkg_33.05.16.2011_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.16.2012",
+      "desa": "Gandusari",
+      "kecamatan": "Kuwarasan",
+      "tipe": "desa",
+      "file": "bmkg_33.05.16.2012_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.16.2013",
+      "desa": "Ori",
+      "kecamatan": "Kuwarasan",
+      "tipe": "desa",
+      "file": "bmkg_33.05.16.2013_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.16.2014",
+      "desa": "Serut",
+      "kecamatan": "Kuwarasan",
+      "tipe": "desa",
+      "file": "bmkg_33.05.16.2014_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.16.2015",
+      "desa": "Banjareja",
+      "kecamatan": "Kuwarasan",
+      "tipe": "desa",
+      "file": "bmkg_33.05.16.2015_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.16.2016",
+      "desa": "Gumawang",
+      "kecamatan": "Kuwarasan",
+      "tipe": "desa",
+      "file": "bmkg_33.05.16.2016_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.16.2017",
+      "desa": "Wonoyoso",
+      "kecamatan": "Kuwarasan",
+      "tipe": "desa",
+      "file": "bmkg_33.05.16.2017_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.16.2018",
+      "desa": "Gunungmujil",
+      "kecamatan": "Kuwarasan",
+      "tipe": "desa",
+      "file": "bmkg_33.05.16.2018_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.16.2019",
+      "desa": "Kuwaru",
+      "kecamatan": "Kuwarasan",
+      "tipe": "desa",
+      "file": "bmkg_33.05.16.2019_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.16.2020",
+      "desa": "Bendungan",
+      "kecamatan": "Kuwarasan",
+      "tipe": "desa",
+      "file": "bmkg_33.05.16.2020_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.16.2021",
+      "desa": "Jatimulyo",
+      "kecamatan": "Kuwarasan",
+      "tipe": "desa",
+      "file": "bmkg_33.05.16.2021_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.16.2022",
+      "desa": "Sawangan",
+      "kecamatan": "Kuwarasan",
+      "tipe": "desa",
+      "file": "bmkg_33.05.16.2022_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.17.2001",
+      "desa": "Redisari",
+      "kecamatan": "Rowokele",
+      "tipe": "desa",
+      "file": "bmkg_33.05.17.2001_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.17.2002",
+      "desa": "Kalisari",
+      "kecamatan": "Rowokele",
+      "tipe": "desa",
+      "file": "bmkg_33.05.17.2002_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.17.2003",
+      "desa": "Pringtutul",
+      "kecamatan": "Rowokele",
+      "tipe": "desa",
+      "file": "bmkg_33.05.17.2003_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.17.2004",
+      "desa": "Rowokele",
+      "kecamatan": "Rowokele",
+      "tipe": "desa",
+      "file": "bmkg_33.05.17.2004_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.17.2005",
+      "desa": "Bumiagung",
+      "kecamatan": "Rowokele",
+      "tipe": "desa",
+      "file": "bmkg_33.05.17.2005_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.17.2006",
+      "desa": "Jatiluhur",
+      "kecamatan": "Rowokele",
+      "tipe": "desa",
+      "file": "bmkg_33.05.17.2006_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.17.2007",
+      "desa": "Kretek",
+      "kecamatan": "Rowokele",
+      "tipe": "desa",
+      "file": "bmkg_33.05.17.2007_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.17.2008",
+      "desa": "Sukomulyo",
+      "kecamatan": "Rowokele",
+      "tipe": "desa",
+      "file": "bmkg_33.05.17.2008_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.17.2009",
+      "desa": "Giyanti",
+      "kecamatan": "Rowokele",
+      "tipe": "desa",
+      "file": "bmkg_33.05.17.2009_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.17.2010",
+      "desa": "Wonoharjo",
+      "kecamatan": "Rowokele",
+      "tipe": "desa",
+      "file": "bmkg_33.05.17.2010_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.17.2011",
+      "desa": "Wagirpandan",
+      "kecamatan": "Rowokele",
+      "tipe": "desa",
+      "file": "bmkg_33.05.17.2011_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.18.2001",
+      "desa": "Sidoharum",
+      "kecamatan": "Sempor",
+      "tipe": "desa",
+      "file": "bmkg_33.05.18.2001_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.18.2002",
+      "desa": "Selokerto",
+      "kecamatan": "Sempor",
+      "tipe": "desa",
+      "file": "bmkg_33.05.18.2002_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.18.2003",
+      "desa": "Kalibeji",
+      "kecamatan": "Sempor",
+      "tipe": "desa",
+      "file": "bmkg_33.05.18.2003_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.18.2004",
+      "desa": "Jatinegara",
+      "kecamatan": "Sempor",
+      "tipe": "desa",
+      "file": "bmkg_33.05.18.2004_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.18.2005",
+      "desa": "Bejiruyung",
+      "kecamatan": "Sempor",
+      "tipe": "desa",
+      "file": "bmkg_33.05.18.2005_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.18.2006",
+      "desa": "Pekuncen",
+      "kecamatan": "Sempor",
+      "tipe": "desa",
+      "file": "bmkg_33.05.18.2006_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.18.2007",
+      "desa": "Kedungjati",
+      "kecamatan": "Sempor",
+      "tipe": "desa",
+      "file": "bmkg_33.05.18.2007_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.18.2008",
+      "desa": "Semali",
+      "kecamatan": "Sempor",
+      "tipe": "desa",
+      "file": "bmkg_33.05.18.2008_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.18.2009",
+      "desa": "Bonosari",
+      "kecamatan": "Sempor",
+      "tipe": "desa",
+      "file": "bmkg_33.05.18.2009_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.18.2010",
+      "desa": "Sempor",
+      "kecamatan": "Sempor",
+      "tipe": "desa",
+      "file": "bmkg_33.05.18.2010_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.18.2011",
+      "desa": "Tunjungseto",
+      "kecamatan": "Sempor",
+      "tipe": "desa",
+      "file": "bmkg_33.05.18.2011_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.18.2012",
+      "desa": "Sampang",
+      "kecamatan": "Sempor",
+      "tipe": "desa",
+      "file": "bmkg_33.05.18.2012_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.18.2013",
+      "desa": "Donorojo",
+      "kecamatan": "Sempor",
+      "tipe": "desa",
+      "file": "bmkg_33.05.18.2013_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.18.2014",
+      "desa": "Kedungwringin",
+      "kecamatan": "Sempor",
+      "tipe": "desa",
+      "file": "bmkg_33.05.18.2014_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.18.2015",
+      "desa": "Kenteng",
+      "kecamatan": "Sempor",
+      "tipe": "desa",
+      "file": "bmkg_33.05.18.2015_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.18.2016",
+      "desa": "Somagede",
+      "kecamatan": "Sempor",
+      "tipe": "desa",
+      "file": "bmkg_33.05.18.2016_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.19.1008",
+      "desa": "Gombong",
+      "kecamatan": "Gombong",
+      "tipe": "kelurahan",
+      "file": "bmkg_33.05.19.1008_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.19.1009",
+      "desa": "Wonokriyo",
+      "kecamatan": "Gombong",
+      "tipe": "kelurahan",
+      "file": "bmkg_33.05.19.1009_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.19.2001",
+      "desa": "Kalitengah",
+      "kecamatan": "Gombong",
+      "tipe": "desa",
+      "file": "bmkg_33.05.19.2001_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.19.2002",
+      "desa": "Kemukus",
+      "kecamatan": "Gombong",
+      "tipe": "desa",
+      "file": "bmkg_33.05.19.2002_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.19.2003",
+      "desa": "Banjarsari",
+      "kecamatan": "Gombong",
+      "tipe": "desa",
+      "file": "bmkg_33.05.19.2003_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.19.2004",
+      "desa": "Panjangsari",
+      "kecamatan": "Gombong",
+      "tipe": "desa",
+      "file": "bmkg_33.05.19.2004_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.19.2005",
+      "desa": "Patemon",
+      "kecamatan": "Gombong",
+      "tipe": "desa",
+      "file": "bmkg_33.05.19.2005_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.19.2006",
+      "desa": "Kedungpuji",
+      "kecamatan": "Gombong",
+      "tipe": "desa",
+      "file": "bmkg_33.05.19.2006_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.19.2007",
+      "desa": "Wero",
+      "kecamatan": "Gombong",
+      "tipe": "desa",
+      "file": "bmkg_33.05.19.2007_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.19.2010",
+      "desa": "Semondo",
+      "kecamatan": "Gombong",
+      "tipe": "desa",
+      "file": "bmkg_33.05.19.2010_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.19.2011",
+      "desa": "Semanding",
+      "kecamatan": "Gombong",
+      "tipe": "desa",
+      "file": "bmkg_33.05.19.2011_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.19.2012",
+      "desa": "Sidayu",
+      "kecamatan": "Gombong",
+      "tipe": "desa",
+      "file": "bmkg_33.05.19.2012_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.19.2013",
+      "desa": "Wonosigro",
+      "kecamatan": "Gombong",
+      "tipe": "desa",
+      "file": "bmkg_33.05.19.2013_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.19.2014",
+      "desa": "Klopogodo",
+      "kecamatan": "Gombong",
+      "tipe": "desa",
+      "file": "bmkg_33.05.19.2014_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.20.1002",
+      "desa": "Panjatan",
+      "kecamatan": "Karanganyar",
+      "tipe": "kelurahan",
+      "file": "bmkg_33.05.20.1002_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.20.1003",
+      "desa": "Karanganyar",
+      "kecamatan": "Karanganyar",
+      "tipe": "kelurahan",
+      "file": "bmkg_33.05.20.1003_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.20.1004",
+      "desa": "Jatiluhur",
+      "kecamatan": "Karanganyar",
+      "tipe": "kelurahan",
+      "file": "bmkg_33.05.20.1004_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.20.1007",
+      "desa": "Plarangan",
+      "kecamatan": "Karanganyar",
+      "tipe": "kelurahan",
+      "file": "bmkg_33.05.20.1007_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.20.2001",
+      "desa": "Sidomulyo",
+      "kecamatan": "Karanganyar",
+      "tipe": "desa",
+      "file": "bmkg_33.05.20.2001_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.20.2005",
+      "desa": "Candi",
+      "kecamatan": "Karanganyar",
+      "tipe": "desa",
+      "file": "bmkg_33.05.20.2005_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.20.2006",
+      "desa": "Giripurno",
+      "kecamatan": "Karanganyar",
+      "tipe": "desa",
+      "file": "bmkg_33.05.20.2006_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.20.2008",
+      "desa": "Karangkemiri",
+      "kecamatan": "Karanganyar",
+      "tipe": "desa",
+      "file": "bmkg_33.05.20.2008_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.20.2009",
+      "desa": "Wonorejo",
+      "kecamatan": "Karanganyar",
+      "tipe": "desa",
+      "file": "bmkg_33.05.20.2009_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.20.2010",
+      "desa": "Grenggeng",
+      "kecamatan": "Karanganyar",
+      "tipe": "desa",
+      "file": "bmkg_33.05.20.2010_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.20.2011",
+      "desa": "Pohkumbang",
+      "kecamatan": "Karanganyar",
+      "tipe": "desa",
+      "file": "bmkg_33.05.20.2011_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.21.2001",
+      "desa": "Karanggayam",
+      "kecamatan": "Karanggayam",
+      "tipe": "desa",
+      "file": "bmkg_33.05.21.2001_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.21.2002",
+      "desa": "Kajoran",
+      "kecamatan": "Karanggayam",
+      "tipe": "desa",
+      "file": "bmkg_33.05.21.2002_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.21.2003",
+      "desa": "Karangtengah",
+      "kecamatan": "Karanggayam",
+      "tipe": "desa",
+      "file": "bmkg_33.05.21.2003_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.21.2004",
+      "desa": "Karangmojo",
+      "kecamatan": "Karanggayam",
+      "tipe": "desa",
+      "file": "bmkg_33.05.21.2004_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.21.2005",
+      "desa": "Penimbun",
+      "kecamatan": "Karanggayam",
+      "tipe": "desa",
+      "file": "bmkg_33.05.21.2005_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.21.2006",
+      "desa": "Kalirejo",
+      "kecamatan": "Karanggayam",
+      "tipe": "desa",
+      "file": "bmkg_33.05.21.2006_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.21.2007",
+      "desa": "Pagebangan",
+      "kecamatan": "Karanggayam",
+      "tipe": "desa",
+      "file": "bmkg_33.05.21.2007_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.21.2008",
+      "desa": "Clapar",
+      "kecamatan": "Karanggayam",
+      "tipe": "desa",
+      "file": "bmkg_33.05.21.2008_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.21.2009",
+      "desa": "Logandu",
+      "kecamatan": "Karanggayam",
+      "tipe": "desa",
+      "file": "bmkg_33.05.21.2009_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.21.2010",
+      "desa": "Kebakalan",
+      "kecamatan": "Karanggayam",
+      "tipe": "desa",
+      "file": "bmkg_33.05.21.2010_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.21.2011",
+      "desa": "Karangrejo",
+      "kecamatan": "Karanggayam",
+      "tipe": "desa",
+      "file": "bmkg_33.05.21.2011_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.21.2012",
+      "desa": "Wonotirto",
+      "kecamatan": "Karanggayam",
+      "tipe": "desa",
+      "file": "bmkg_33.05.21.2012_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.21.2013",
+      "desa": "Kalibening",
+      "kecamatan": "Karanggayam",
+      "tipe": "desa",
+      "file": "bmkg_33.05.21.2013_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.21.2014",
+      "desa": "Gunungsari",
+      "kecamatan": "Karanggayam",
+      "tipe": "desa",
+      "file": "bmkg_33.05.21.2014_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.21.2015",
+      "desa": "Ginandong",
+      "kecamatan": "Karanggayam",
+      "tipe": "desa",
+      "file": "bmkg_33.05.21.2015_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.21.2016",
+      "desa": "Binangun",
+      "kecamatan": "Karanggayam",
+      "tipe": "desa",
+      "file": "bmkg_33.05.21.2016_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.21.2017",
+      "desa": "Glontor",
+      "kecamatan": "Karanggayam",
+      "tipe": "desa",
+      "file": "bmkg_33.05.21.2017_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.21.2018",
+      "desa": "Selogiri",
+      "kecamatan": "Karanggayam",
+      "tipe": "desa",
+      "file": "bmkg_33.05.21.2018_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.21.2019",
+      "desa": "Giritirto",
+      "kecamatan": "Karanggayam",
+      "tipe": "desa",
+      "file": "bmkg_33.05.21.2019_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.22.2001",
+      "desa": "Pucangan",
+      "kecamatan": "Sadang",
+      "tipe": "desa",
+      "file": "bmkg_33.05.22.2001_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.22.2002",
+      "desa": "Seboro",
+      "kecamatan": "Sadang",
+      "tipe": "desa",
+      "file": "bmkg_33.05.22.2002_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.22.2003",
+      "desa": "Wonosari",
+      "kecamatan": "Sadang",
+      "tipe": "desa",
+      "file": "bmkg_33.05.22.2003_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.22.2004",
+      "desa": "Sadangkulon",
+      "kecamatan": "Sadang",
+      "tipe": "desa",
+      "file": "bmkg_33.05.22.2004_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.22.2005",
+      "desa": "Cangkring",
+      "kecamatan": "Sadang",
+      "tipe": "desa",
+      "file": "bmkg_33.05.22.2005_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.22.2006",
+      "desa": "Sadangwetan",
+      "kecamatan": "Sadang",
+      "tipe": "desa",
+      "file": "bmkg_33.05.22.2006_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.22.2007",
+      "desa": "Kedunggong",
+      "kecamatan": "Sadang",
+      "tipe": "desa",
+      "file": "bmkg_33.05.22.2007_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.23.2001",
+      "desa": "Patukrejo",
+      "kecamatan": "Bonorowo",
+      "tipe": "desa",
+      "file": "bmkg_33.05.23.2001_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.23.2002",
+      "desa": "Ngasinan",
+      "kecamatan": "Bonorowo",
+      "tipe": "desa",
+      "file": "bmkg_33.05.23.2002_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.23.2003",
+      "desa": "Pujodadi",
+      "kecamatan": "Bonorowo",
+      "tipe": "desa",
+      "file": "bmkg_33.05.23.2003_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.23.2004",
+      "desa": "Balorejo",
+      "kecamatan": "Bonorowo",
+      "tipe": "desa",
+      "file": "bmkg_33.05.23.2004_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.23.2005",
+      "desa": "Rowosari",
+      "kecamatan": "Bonorowo",
+      "tipe": "desa",
+      "file": "bmkg_33.05.23.2005_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.23.2006",
+      "desa": "Tlogorejo",
+      "kecamatan": "Bonorowo",
+      "tipe": "desa",
+      "file": "bmkg_33.05.23.2006_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.23.2007",
+      "desa": "Bonorowo",
+      "kecamatan": "Bonorowo",
+      "tipe": "desa",
+      "file": "bmkg_33.05.23.2007_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.23.2008",
+      "desa": "Sirnoboyo",
+      "kecamatan": "Bonorowo",
+      "tipe": "desa",
+      "file": "bmkg_33.05.23.2008_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.23.2009",
+      "desa": "Bonjokkidul",
+      "kecamatan": "Bonorowo",
+      "tipe": "desa",
+      "file": "bmkg_33.05.23.2009_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.23.2010",
+      "desa": "Bonjoklor",
+      "kecamatan": "Bonorowo",
+      "tipe": "desa",
+      "file": "bmkg_33.05.23.2010_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.23.2011",
+      "desa": "Mrentul",
+      "kecamatan": "Bonorowo",
+      "tipe": "desa",
+      "file": "bmkg_33.05.23.2011_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.24.2001",
+      "desa": "Pejengkolan",
+      "kecamatan": "Padureso",
+      "tipe": "desa",
+      "file": "bmkg_33.05.24.2001_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.24.2002",
+      "desa": "Balingasal",
+      "kecamatan": "Padureso",
+      "tipe": "desa",
+      "file": "bmkg_33.05.24.2002_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.24.2003",
+      "desa": "Merden",
+      "kecamatan": "Padureso",
+      "tipe": "desa",
+      "file": "bmkg_33.05.24.2003_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.24.2004",
+      "desa": "Kalijering",
+      "kecamatan": "Padureso",
+      "tipe": "desa",
+      "file": "bmkg_33.05.24.2004_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.24.2005",
+      "desa": "Kaligubug",
+      "kecamatan": "Padureso",
+      "tipe": "desa",
+      "file": "bmkg_33.05.24.2005_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.24.2006",
+      "desa": "Sidototo",
+      "kecamatan": "Padureso",
+      "tipe": "desa",
+      "file": "bmkg_33.05.24.2006_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.24.2007",
+      "desa": "Rahayu",
+      "kecamatan": "Padureso",
+      "tipe": "desa",
+      "file": "bmkg_33.05.24.2007_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.24.2008",
+      "desa": "Sendangdalem",
+      "kecamatan": "Padureso",
+      "tipe": "desa",
+      "file": "bmkg_33.05.24.2008_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.24.2009",
+      "desa": "Padureso",
+      "kecamatan": "Padureso",
+      "tipe": "desa",
+      "file": "bmkg_33.05.24.2009_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.25.2001",
+      "desa": "Jatipurus",
+      "kecamatan": "Poncowarno",
+      "tipe": "desa",
+      "file": "bmkg_33.05.25.2001_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.25.2002",
+      "desa": "Lerepkebumen",
+      "kecamatan": "Poncowarno",
+      "tipe": "desa",
+      "file": "bmkg_33.05.25.2002_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.25.2003",
+      "desa": "Blater",
+      "kecamatan": "Poncowarno",
+      "tipe": "desa",
+      "file": "bmkg_33.05.25.2003_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.25.2004",
+      "desa": "Poncowarno",
+      "kecamatan": "Poncowarno",
+      "tipe": "desa",
+      "file": "bmkg_33.05.25.2004_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.25.2005",
+      "desa": "Tegalrejo",
+      "kecamatan": "Poncowarno",
+      "tipe": "desa",
+      "file": "bmkg_33.05.25.2005_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.25.2006",
+      "desa": "Jembangan",
+      "kecamatan": "Poncowarno",
+      "tipe": "desa",
+      "file": "bmkg_33.05.25.2006_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.25.2007",
+      "desa": "Kedungdowo",
+      "kecamatan": "Poncowarno",
+      "tipe": "desa",
+      "file": "bmkg_33.05.25.2007_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.25.2008",
+      "desa": "Karangtengah",
+      "kecamatan": "Poncowarno",
+      "tipe": "desa",
+      "file": "bmkg_33.05.25.2008_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.25.2009",
+      "desa": "Tirtomoyo",
+      "kecamatan": "Poncowarno",
+      "tipe": "desa",
+      "file": "bmkg_33.05.25.2009_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.25.2010",
+      "desa": "Soka",
+      "kecamatan": "Poncowarno",
+      "tipe": "desa",
+      "file": "bmkg_33.05.25.2010_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.25.2011",
+      "desa": "Kebapangan",
+      "kecamatan": "Poncowarno",
+      "tipe": "desa",
+      "file": "bmkg_33.05.25.2011_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.26.2001",
+      "desa": "Widoro",
+      "kecamatan": "Karangsambung",
+      "tipe": "desa",
+      "file": "bmkg_33.05.26.2001_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.26.2002",
+      "desa": "Seling",
+      "kecamatan": "Karangsambung",
+      "tipe": "desa",
+      "file": "bmkg_33.05.26.2002_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.26.2003",
+      "desa": "Pencil",
+      "kecamatan": "Karangsambung",
+      "tipe": "desa",
+      "file": "bmkg_33.05.26.2003_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.26.2004",
+      "desa": "Kedungwaru",
+      "kecamatan": "Karangsambung",
+      "tipe": "desa",
+      "file": "bmkg_33.05.26.2004_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.26.2005",
+      "desa": "Kaligending",
+      "kecamatan": "Karangsambung",
+      "tipe": "desa",
+      "file": "bmkg_33.05.26.2005_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.26.2006",
+      "desa": "Plumbon",
+      "kecamatan": "Karangsambung",
+      "tipe": "desa",
+      "file": "bmkg_33.05.26.2006_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.26.2007",
+      "desa": "Pujotirto",
+      "kecamatan": "Karangsambung",
+      "tipe": "desa",
+      "file": "bmkg_33.05.26.2007_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.26.2008",
+      "desa": "Wadasmalang",
+      "kecamatan": "Karangsambung",
+      "tipe": "desa",
+      "file": "bmkg_33.05.26.2008_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.26.2009",
+      "desa": "Tlepok",
+      "kecamatan": "Karangsambung",
+      "tipe": "desa",
+      "file": "bmkg_33.05.26.2009_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.26.2010",
+      "desa": "Kalisana",
+      "kecamatan": "Karangsambung",
+      "tipe": "desa",
+      "file": "bmkg_33.05.26.2010_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.26.2011",
+      "desa": "Langse",
+      "kecamatan": "Karangsambung",
+      "tipe": "desa",
+      "file": "bmkg_33.05.26.2011_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.26.2012",
+      "desa": "Banioro",
+      "kecamatan": "Karangsambung",
+      "tipe": "desa",
+      "file": "bmkg_33.05.26.2012_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.26.2013",
+      "desa": "Karangsambung",
+      "kecamatan": "Karangsambung",
+      "tipe": "desa",
+      "file": "bmkg_33.05.26.2013_20261126_134058.json"
+    },
+    {
+      "adm4": "33.05.26.2014",
+      "desa": "Totogan",
+      "kecamatan": "Karangsambung",
+      "tipe": "desa",
+      "file": "bmkg_33.05.26.2014_20261126_134058.json"
+    }
+  ]
+}

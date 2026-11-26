@@ -192,13 +192,32 @@ def load_or_run_regional_solution(
     cache_work_dir.mkdir(parents=True, exist_ok=True)
     tmp_t = cache_work_dir / "_locate_temp.csv"
     tmp_v = cache_work_dir / "_locate_villages.csv"
-    process_snapshot(
-        snapshot_path=snap_target,
-        adm4_csv=adm4_csv,
-        out_temp_csv=tmp_t,
-        out_villages_csv=tmp_v,
-        kebumen_polygon=regency_wgs,
-    )
+    proc_meta_file = cache_work_dir / "_locate_proc_meta.json"
+
+    need_reprocess = True
+    if proc_meta_file.exists() and tmp_t.exists() and tmp_v.exists():
+        try:
+            pmeta = json.loads(proc_meta_file.read_text(encoding="utf-8"))
+            if (
+                pmeta.get("fetched_at") == fetched_at
+                and bool(pmeta.get("is_synthetic")) == expected_synth
+            ):
+                need_reprocess = False
+        except Exception:
+            need_reprocess = True
+
+    if need_reprocess:
+        process_snapshot(
+            snapshot_path=snap_target,
+            adm4_csv=adm4_csv,
+            out_temp_csv=tmp_t,
+            out_villages_csv=tmp_v,
+            kebumen_polygon=regency_wgs,
+        )
+        proc_meta_file.write_text(
+            json.dumps({"fetched_at": fetched_at, "is_synthetic": expected_synth}),
+            encoding="utf-8",
+        )
     df_temp = pd.read_csv(tmp_t)
     df_villages = pd.read_csv(tmp_v)
     desired_time, scen_df, _ = select_scenario_time(df_temp, target_time=target_time, step=step)

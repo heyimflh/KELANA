@@ -462,6 +462,19 @@ def handle_benchmark(args: argparse.Namespace) -> int:
             f"{row['method']:<13} | med={row['time_median_s']*1000.0:8.3f} ms | "
             f"iter={iter_s:<6} | Ea={row['Ea']:.2e} | R={row['residual_inf']:.2e}"
         )
+    reg = df[(df["config"] == "regional") & (~df["scenario"].astype(str).str.startswith("lu_multi_time_"))]
+    if not reg.empty:
+        print("-" * 78)
+        for _, row in reg.iterrows():
+            if row["method"] == "skipped":
+                print(f"h={int(row['grid_n_or_h']):<4}m | dilewati ({row['notes']})")
+            else:
+                iter_s = "-" if pd_isna(row["iterations"]) else str(int(row["iterations"]))
+                print(
+                    f"h={int(row['grid_n_or_h']):<4}m (n={int(row['unknowns']):<4}) | "
+                    f"{row['method']:<13} | med={row['time_median_s']*1000.0:8.3f} ms | "
+                    f"iter={iter_s:<6} | Ea={row['Ea']:.2e} | R={row['residual_inf']:.2e}"
+                )
     print("-" * 78)
     print(f"CSV      : {res['csv_path']}")
     if res["plot_path"]:

@@ -406,7 +406,11 @@ def run_lu_multi_time_reuse_demo(
         kebumen_polygon=regency_wgs,
     )
     df_temp = pd.read_csv(t_csv)
-    times = list_available_forecast_times(df_temp)["local_datetime"].tolist()
+    times_df = list_available_forecast_times(df_temp)
+    if not times_df.empty:
+        max_pts = int(times_df["valid_points"].max())
+        times_df = times_df[times_df["valid_points"] >= max(1, int(0.5 * max_pts))]
+    times = times_df["local_datetime"].tolist()[:3]
     if len(times) < 2:
         return []
 
@@ -537,8 +541,35 @@ def run_benchmark(
 
         for h_m in reg_sizes:
             grid = build_regional_grid(regency_geom_utm, cell_size_m=h_m)
-            grid_anc, anchors, _ = assign_regional_anchors(grid, scen_df)
-            A_r, b_r, _, _ = build_regional_system(grid_anc, anchors)
+            grid_anc, anchors, anc_stats = assign_regional_anchors(grid, scen_df)
+            try:
+                A_r, b_r, _, _ = build_regional_system(grid_anc, anchors)
+            except ValueError as exc:
+                all_rows.append(
+                    {
+                        "run_id": run_id,
+                        "config": "regional",
+                        "scenario": f"regional_{chosen_time}",
+                        "grid_n_or_h": float(h_m),
+                        "unknowns": int(anc_stats["unknown_count"]),
+                        "method": "skipped",
+                        "time_median_s": np.nan,
+                        "time_min_s": np.nan,
+                        "time_max_s": np.nan,
+                        "iterations": np.nan,
+                        "converged": False,
+                        "Ea": np.nan,
+                        "Er": np.nan,
+                        "residual_inf": np.nan,
+                        "tol": np.nan,
+                        "notes": (
+                            f"Grid regional h={h_m:.0f}m dilewati ({exc}; "
+                            f"domain={anc_stats['domain_nodes_count']}, anchor={anc_stats['anchor_count']})"
+                        ),
+                    }
+                )
+                continue
+
             rows_r, results_r, _ = evaluate_three_methods(
                 A=A_r,
                 b=b_r,
@@ -554,12 +585,13 @@ def run_benchmark(
                 all_gs_converged = False
             all_rows.extend(rows_r)
 
-        # Demo pemakaian ulang faktor LU lintas waktu prakiraan
+        # Demo pemakaian ulang faktor LU lintas waktu prakiraan (pakai resolusi paling halus agar cukup unknown)
+        lu_demo_h = float(min(reg_sizes))
         all_rows.extend(
             run_lu_multi_time_reuse_demo(
                 snapshot_path=snap_target,
                 geojson_path=geo_target,
-                cell_size_m=float(reg_sizes[1] if len(reg_sizes) > 1 else reg_sizes[0]),
+                cell_size_m=lu_demo_h,
                 run_id=run_id,
                 tmp_dir=tmp_dir,
             )

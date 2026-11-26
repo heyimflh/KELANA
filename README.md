@@ -123,6 +123,8 @@ pytest -v
 ---
 
 ## 7. Sumber Data & Catatan Lisensi Geografis
-- **Data Cuaca:** Data Prakiraan Cuaca Terbuka BMKG (`https://api.bmkg.go.id/publik/prakiraan-cuaca`) — wajib mencantumkan atribusi *"Sumber data: BMKG (Data Prakiraan Cuaca Terbuka)"* serta mematuhi batas akses ≤ 60 request/menit/IP (jeda sekuensial ≥ 1,1 detik).
-- **Data Geografis (`kebumen_adm4.csv` & `kebumen_kecamatan.geojson`):** Diisi oleh tim dari sumber resmi (Kepmendagri/Kemendagri untuk kode ADM4 `33.05.*` dan BIG/Ina-Geoportal/Kemendagri untuk poligon kecamatan). Lihat [docs/DATA_TODO.md](docs/DATA_TODO.md) untuk daftar berkas data nyata yang perlu disediakan pengguna beserta pencatatan lisensi/sumbernya sebelum menjalankan pemetaan produksi.
-- **Fixture Uji Offline:** Selama berkas data nyata belum tersedia di `data/geographic/` dan `data/raw/`, pengujian otomatis menggunakan *fixture* bertanda `SYNTHETIC` di `tests/fixtures/` agar seluruh alur dapat diverifikasi secara terpisah dari data BMKG sesungguhnya.
+- **Data Cuaca:** Data Prakiraan Cuaca Terbuka BMKG (`https://api.bmkg.go.id/publik/prakiraan-cuaca`) — wajib mencantumkan atribusi *"Sumber data: BMKG (Data Prakiraan Cuaca Terbuka)"* serta mematuhi batas akses ≤ 60 request/menit/IP (jeda sekuensial ≥ 1,1 detik). *Snapshot* tersimpan di `data/raw/bmkg_snapshot.json` (`fetched_at: 2026-11-26T13:40:58+07:00`, cakupan `459/460` desa/kelurahan Kebumen).
+- **Data Geografis (`kebumen_adm4.csv` & `kebumen_kecamatan.geojson`):**
+  - `data/geographic/kebumen_adm4.csv`: `460` desa/kelurahan (`449` desa, `11` kelurahan) pada `26` kecamatan (`33.05.01`–`33.05.26`).
+  - `data/geographic/kebumen_kecamatan.geojson`: `26` poligon batas kecamatan Kabupaten Kebumen (`EPSG:4326`), bersumber dari **Badan Informasi Geospasial (BIG) — `BATAS_KECAMATAN_AR` edisi Juni 2026** (penggunaan akademik non-komersial sesuai ketentuan data terbuka BIG; lihat [docs/DATA_TODO.md](docs/DATA_TODO.md)).
+- **Fixture Uji Offline:** Pengujian unit otomatis tetap menyimpan *fixture* bertanda `SYNTHETIC` di `tests/fixtures/` agar regresi dapat dijalankan terisolasi dari data produksi.

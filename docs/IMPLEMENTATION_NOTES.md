@@ -21,6 +21,10 @@ Dokumen ini mencatat ringkasan pemahaman PRD v2.0 FINAL, keputusan implementasi 
    - Menggunakan BFS/DFS pada graf ketetanggaan 4-arah himpunan `U`. Jika suatu komponen terhubung `C ⊆ U` tidak memiliki satu pun tetangga `q ∈ K` (anchor), model melempar pengecualian eksplisit yang menyebutkan jumlah dan daftar koordinat grid simpul pada komponen bermasalah.
 5. **Struktur direktori log eksekusi:**
    - Setiap `run_id` menyimpan log `run.log` di `results/runs/<run_id>/reports/run.log` agar NFR-09 terpenuhi tanpa mencemari root direktori.
+6. **Penanganan data nyata Kebumen (Risiko R4 & R5 serta caching Location Search):**
+   - Pada *snapshot* BMKG nyata (`459` desa), `7` desa memiliki jadwal prakiraan bergeser 1 jam (`13:00, 16:00, ...` WIB) dibanding mayoritas `452` desa (`14:00, 17:00, ...` WIB). `select_scenario_time` dan `run_lu_multi_time_reuse_demo` otomatis menyaring slot dengan cakupan >= 50% titik maksimum bila waktu dipilih otomatis (`--step`), sementara pemilihan manual (`--time`) tetap menghormati pilihan tepat pengguna.
+   - Pada grid kasar `h = 4000 m`, seluruh `82` simpul domain terisi penuh oleh `452` *anchor* (`0` *unknown*). `run_benchmark` mencatat status *skipped* pada baris tersebut dan melanjutkan ke `h = 2000 m` (`n = 63`) dan `h = 1000 m` (`n = 897`).
+   - `load_or_run_regional_solution` menyimpan penanda `_locate_proc_meta.json` agar pencarian lokasi berulang tidak mem-parsing ulang 459 JSON saat `fetched_at` tidak berubah (eksekusi < 1 detik).
 
 ## 3. Saran Pengembangan (Di Luar Lingkup PRD v2.0)
 - Implementasi diskretisasi grid non-seragam (`hx ≠ hy`) sesuai catatan PRD 7.2.
