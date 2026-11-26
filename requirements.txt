@@ -1,0 +1,8 @@
+numpy
+pandas
+requests
+matplotlib
+pyproj
+geopandas
+shapely
+pytest
