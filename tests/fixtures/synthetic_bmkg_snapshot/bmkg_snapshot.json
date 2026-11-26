@@ -1,0 +1,152 @@
+{
+  "fetched_at": "2026-11-26T07:00:00+07:00",
+  "source": "SYNTHETIC_FIXTURE",
+  "attribution": "SYNTHETIC FIXTURE FOR OFFLINE TESTING - NOT REAL BMKG DATA",
+  "is_synthetic": true,
+  "total_requested": 20,
+  "success_count": 20,
+  "failure_count": 0,
+  "failed_adm4": [],
+  "files": [
+    {
+      "adm4": "SYNTH-01",
+      "desa": "SYNTHETIC Desa Barat Satu",
+      "kecamatan": "SYNTHETIC Kecamatan Barat",
+      "tipe": "Desa",
+      "file": "bmkg_SYNTH-01_synthetic.json"
+    },
+    {
+      "adm4": "SYNTH-02",
+      "desa": "SYNTHETIC Desa Barat Dua",
+      "kecamatan": "SYNTHETIC Kecamatan Barat",
+      "tipe": "Desa",
+      "file": "bmkg_SYNTH-02_synthetic.json"
+    },
+    {
+      "adm4": "SYNTH-03",
+      "desa": "SYNTHETIC Desa Barat Tiga",
+      "kecamatan": "SYNTHETIC Kecamatan Barat",
+      "tipe": "Desa",
+      "file": "bmkg_SYNTH-03_synthetic.json"
+    },
+    {
+      "adm4": "SYNTH-04",
+      "desa": "SYNTHETIC Desa Barat Empat",
+      "kecamatan": "SYNTHETIC Kecamatan Barat",
+      "tipe": "Desa",
+      "file": "bmkg_SYNTH-04_synthetic.json"
+    },
+    {
+      "adm4": "SYNTH-05",
+      "desa": "SYNTHETIC Kel Barat Lima",
+      "kecamatan": "SYNTHETIC Kecamatan Barat",
+      "tipe": "Kelurahan",
+      "file": "bmkg_SYNTH-05_synthetic.json"
+    },
+    {
+      "adm4": "SYNTH-06",
+      "desa": "SYNTHETIC Desa Tengah Satu",
+      "kecamatan": "SYNTHETIC Kecamatan Tengah",
+      "tipe": "Desa",
+      "file": "bmkg_SYNTH-06_synthetic.json"
+    },
+    {
+      "adm4": "SYNTH-07",
+      "desa": "SYNTHETIC Kel Tengah Dua",
+      "kecamatan": "SYNTHETIC Kecamatan Tengah",
+      "tipe": "Kelurahan",
+      "file": "bmkg_SYNTH-07_synthetic.json"
+    },
+    {
+      "adm4": "SYNTH-08",
+      "desa": "SYNTHETIC Desa Tengah Tiga",
+      "kecamatan": "SYNTHETIC Kecamatan Tengah",
+      "tipe": "Desa",
+      "file": "bmkg_SYNTH-08_synthetic.json"
+    },
+    {
+      "adm4": "SYNTH-09",
+      "desa": "SYNTHETIC Desa Tengah Empat",
+      "kecamatan": "SYNTHETIC Kecamatan Tengah",
+      "tipe": "Desa",
+      "file": "bmkg_SYNTH-09_synthetic.json"
+    },
+    {
+      "adm4": "SYNTH-10",
+      "desa": "SYNTHETIC Kel Tengah Lima",
+      "kecamatan": "SYNTHETIC Kecamatan Tengah",
+      "tipe": "Kelurahan",
+      "file": "bmkg_SYNTH-10_synthetic.json"
+    },
+    {
+      "adm4": "SYNTH-11",
+      "desa": "SYNTHETIC Desa Utara Satu",
+      "kecamatan": "SYNTHETIC Kecamatan Utara",
+      "tipe": "Desa",
+      "file": "bmkg_SYNTH-11_synthetic.json"
+    },
+    {
+      "adm4": "SYNTH-12",
+      "desa": "SYNTHETIC Desa Utara Dua",
+      "kecamatan": "SYNTHETIC Kecamatan Utara",
+      "tipe": "Desa",
+      "file": "bmkg_SYNTH-12_synthetic.json"
+    },
+    {
+      "adm4": "SYNTH-13",
+      "desa": "SYNTHETIC Desa Utara Tiga",
+      "kecamatan": "SYNTHETIC Kecamatan Utara",
+      "tipe": "Desa",
+      "file": "bmkg_SYNTH-13_synthetic.json"
+    },
+    {
+      "adm4": "SYNTH-14",
+      "desa": "SYNTHETIC Desa Utara Empat",
+      "kecamatan": "SYNTHETIC Kecamatan Utara",
+      "tipe": "Desa",
+      "file": "bmkg_SYNTH-14_synthetic.json"
+    },
+    {
+      "adm4": "SYNTH-15",
+      "desa": "SYNTHETIC Desa Utara Lima",
+      "kecamatan": "SYNTHETIC Kecamatan Utara",
+      "tipe": "Desa",
+      "file": "bmkg_SYNTH-15_synthetic.json"
+    },
+    {
+      "adm4": "SYNTH-16",
+      "desa": "SYNTHETIC Desa Timur Satu",
+      "kecamatan": "SYNTHETIC Kecamatan Timur",
+      "tipe": "Desa",
+      "file": "bmkg_SYNTH-16_synthetic.json"
+    },
+    {
+      "adm4": "SYNTH-17",
+      "desa": "SYNTHETIC Desa Timur Dua",
+      "kecamatan": "SYNTHETIC Kecamatan Timur",
+      "tipe": "Desa",
+      "file": "bmkg_SYNTH-17_synthetic.json"
+    },
+    {
+      "adm4": "SYNTH-18",
+      "desa": "SYNTHETIC Desa Timur Tiga",
+      "kecamatan": "SYNTHETIC Kecamatan Timur",
+      "tipe": "Desa",
+      "file": "bmkg_SYNTH-18_synthetic.json"
+    },
+    {
+      "adm4": "SYNTH-19",
+      "desa": "SYNTHETIC Desa Timur Empat",
+      "kecamatan": "SYNTHETIC Kecamatan Timur",
+      "tipe": "Desa",
+      "file": "bmkg_SYNTH-19_synthetic.json"
+    },
+    {
+      "adm4": "SYNTH-20",
+      "desa": "SYNTHETIC Kel Timur Lima",
+      "kecamatan": "SYNTHETIC Kecamatan Timur",
+      "tipe": "Kelurahan",
+      "file": "bmkg_SYNTH-20_synthetic.json"
+    }
+  ]
+}

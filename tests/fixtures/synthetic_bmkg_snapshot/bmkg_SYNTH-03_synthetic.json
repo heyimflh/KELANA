@@ -1,0 +1,60 @@
+{
+  "lokasi": {
+    "adm4": "SYNTH-03",
+    "provinsi": "Jawa Tengah",
+    "kotkab": "SYNTHETIC Kabupaten Kebumen",
+    "kecamatan": "SYNTHETIC Kecamatan Barat",
+    "desa": "SYNTHETIC Desa Barat Tiga",
+    "lon": 109.52,
+    "lat": -7.64,
+    "timezone": "Asia/Jakarta"
+  },
+  "data": [
+    {
+      "lokasi": {
+        "adm4": "SYNTH-03",
+        "desa": "SYNTHETIC Desa Barat Tiga",
+        "kecamatan": "SYNTHETIC Kecamatan Barat",
+        "lon": 109.52,
+        "lat": -7.64
+      },
+      "cuaca": [
+        [
+          {
+            "local_datetime": "2026-11-26 09:00:00",
+            "t": 27.6,
+            "hu": 78,
+            "ws": 8.0,
+            "wd": "Tenggara",
+            "tp": 0.0,
+            "tcc": 35,
+            "weather_desc": "Cerah Berawan (SYNTHETIC)",
+            "analysis_date": "2026-11-26 06:00:00"
+          },
+          {
+            "local_datetime": "2026-11-26 12:00:00",
+            "t": 30.0,
+            "hu": 65,
+            "ws": 11.5,
+            "wd": "Selatan",
+            "tp": 0.0,
+            "tcc": 40,
+            "weather_desc": "Cerah (SYNTHETIC)",
+            "analysis_date": "2026-11-26 06:00:00"
+          },
+          {
+            "local_datetime": "2026-11-26 15:00:00",
+            "t": 28.9,
+            "hu": 72,
+            "ws": 10.0,
+            "wd": "Selatan",
+            "tp": 0.2,
+            "tcc": 55,
+            "weather_desc": "Berawan (SYNTHETIC)",
+            "analysis_date": "2026-11-26 06:00:00"
+          }
+        ]
+      ]
+    }
+  ]
+}

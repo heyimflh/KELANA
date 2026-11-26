@@ -11,6 +11,11 @@ from typing import Sequence
 import numpy as np
 
 import config
+from src.data_fetcher import (
+    fetch_bmkg_snapshot,
+    validate_adm4_csv,
+)
+from src.data_processor import process_snapshot
 from src.laplace_model import run_laplace_1d_comparison
 
 
@@ -78,6 +83,87 @@ def handle_demo1d(args: argparse.Namespace) -> int:
     return config.EXIT_SUCCESS if all_converged else config.EXIT_NUMERICAL_FAILURE
 
 
+def handle_fetch(args: argparse.Namespace) -> int:
+    """Menjalankan pengambilan data BMKG atau validasi/pemuatan snapshot offline."""
+    adm4_path = args.adm4 or config.ADM4_CSV
+    if args.validate_only:
+        report = validate_adm4_csv(adm4_path)
+        print(f"Validasi {report['path']}: valid={report['valid']}, baris={report['row_count']}")
+        for warn in report["warnings"]:
+            print(f"[PERINGATAN] {warn}")
+        for err in report["errors"]:
+            print(f"[GAGAL] {err}", file=sys.stderr)
+        return config.EXIT_SUCCESS if report["valid"] else config.EXIT_EMPTY_OR_INVALID_DATA
+
+    offline = args.offline or (args.source == "snapshot")
+    try:
+        manifest = fetch_bmkg_snapshot(
+            adm4_csv=adm4_path,
+            raw_dir=args.raw_dir or config.RAW_DATA_DIR,
+            offline=offline,
+            snapshot_path=args.snapshot,
+            timeout_s=config.REQUEST_TIMEOUT_S,
+        )
+    except FileNotFoundError as exc:
+        print(f"[GAGAL] {exc}", file=sys.stderr)
+        return config.EXIT_EMPTY_OR_INVALID_DATA
+    except ValueError as exc:
+        print(f"[GAGAL] Data masukan tidak valid: {exc}", file=sys.stderr)
+        return config.EXIT_EMPTY_OR_INVALID_DATA
+    except Exception as exc:
+        print(f"[GAGAL] Kesalahan pengambilan data BMKG: {exc}", file=sys.stderr)
+        return config.EXIT_NETWORK_ERROR
+
+    print("=" * 68)
+    print("KELANA — DATA ACQUISITION (BMKG)")
+    print("=" * 68)
+    print(f"Mode           : {'Offline Snapshot' if offline else 'Live BMKG API'}")
+    print(f"Waktu ambil    : {manifest.get('fetched_at', '-')}")
+    print(f"Sintetis       : {manifest.get('is_synthetic', False)}")
+    print(
+        f"Cakupan ADM4   : {manifest.get('success_count', 0)} sukses / "
+        f"{manifest.get('failure_count', 0)} gagal (total {manifest.get('total_requested', 0)})"
+    )
+    print(f"Atribusi       : {manifest.get('attribution', config.BMKG_ATTRIBUTION)}")
+    print("=" * 68)
+    return config.EXIT_SUCCESS
+
+
+def handle_process(args: argparse.Namespace) -> int:
+    """Memproses snapshot JSON BMKG menjadi CSV bersih dan basis data desa."""
+    try:
+        summary = process_snapshot(
+            snapshot_path=args.snapshot or config.SNAPSHOT_MANIFEST_JSON,
+            adm4_csv=args.adm4 or config.ADM4_CSV,
+            out_temp_csv=args.out_temp or config.TEMPERATURE_CSV,
+            out_villages_csv=args.out_villages or config.VILLAGES_CSV,
+        )
+    except FileNotFoundError as exc:
+        print(f"[GAGAL] {exc}", file=sys.stderr)
+        return config.EXIT_EMPTY_OR_INVALID_DATA
+    except ValueError as exc:
+        print(f"[GAGAL] Data tidak valid: {exc}", file=sys.stderr)
+        return config.EXIT_EMPTY_OR_INVALID_DATA
+
+    print("=" * 68)
+    print("KELANA — DATA PROCESSING")
+    print("=" * 68)
+    print(f"Snapshot         : {summary['snapshot_manifest']}")
+    print(f"Sintetis         : {summary['is_synthetic']}")
+    print(f"Baris terparsing : {summary['total_parsed_rows']}")
+    print(f"Baris valid      : {summary['valid_rows']} (dibuang: {summary['excluded_count']}, duplikat: {summary['dedup_removed']})")
+    print(f"Desa unik        : {summary['village_count']}")
+    print(f"CSV suhu         : {summary['temperature_csv']}")
+    print(f"CSV desa         : {summary['villages_csv']}")
+    print("Waktu prakiraan tersedia:")
+    for _, row in summary["available_times"].iterrows():
+        print(f"  - {row['local_datetime']} ({int(row['valid_points'])} titik valid)")
+    for warn in summary["warnings"]:
+        print(f"[PERINGATAN] {warn}")
+    print("=" * 68)
+    return config.EXIT_SUCCESS
+
+
 def build_parser() -> argparse.ArgumentParser:
     """Membangun parser argumen CLI sesuai PRD Bagian 13.4 dan 13.5."""
     common = argparse.ArgumentParser(add_help=False)
@@ -108,6 +194,17 @@ def build_parser() -> argparse.ArgumentParser:
     p_demo.add_argument("--t-right", type=float, default=26.0, help="Suhu batas kanan (°C)")
     p_demo.add_argument("--points", type=int, default=3, help="Jumlah titik interior 1D")
 
+    p_fetch = subparsers.add_parser("fetch", parents=[common], help="Ambil data BMKG atau baca snapshot")
+    p_fetch.add_argument("--offline", action="store_true", help="Gunakan snapshot lokal tanpa koneksi jaringan")
+    p_fetch.add_argument("--validate-only", action="store_true", help="Hanya validasi format CSV ADM4")
+    p_fetch.add_argument("--adm4", type=Path, default=None, help="Path berkas kebumen_adm4.csv")
+    p_fetch.add_argument("--raw-dir", type=Path, default=None, help="Direktori penyimpanan JSON mentah")
+
+    p_proc = subparsers.add_parser("process", parents=[common], help="Bersihkan data BMKG dan bangun CSV desa")
+    p_proc.add_argument("--adm4", type=Path, default=None, help="Path berkas kebumen_adm4.csv opsional")
+    p_proc.add_argument("--out-temp", type=Path, default=None, help="Path keluaran temperature_data.csv")
+    p_proc.add_argument("--out-villages", type=Path, default=None, help="Path keluaran kebumen_villages.csv")
+
     return parser
 
 
@@ -124,6 +221,10 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     if args.command == "demo1d":
         return handle_demo1d(args)
+    if args.command == "fetch":
+        return handle_fetch(args)
+    if args.command == "process":
+        return handle_process(args)
 
     parser.print_help()
     return config.EXIT_INVALID_ARGS
