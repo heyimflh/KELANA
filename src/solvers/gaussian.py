@@ -55,9 +55,15 @@ def gaussian_elimination(
             )
 
         factors = U[k + 1 :, k] / diag_val
-        U[k + 1 :, k + 1 :] -= np.outer(factors, U[k, k + 1 :])
-        U[k + 1 :, k] = 0.0
-        rhs[k + 1 :] -= factors * rhs[k]
+        nz_rows = np.flatnonzero(factors) + (k + 1)
+        if nz_rows.size > 0:
+            nz_factors = factors[nz_rows - (k + 1)]
+            nz_cols = np.flatnonzero(U[k, k + 1 :]) + (k + 1)
+            if nz_cols.size > 0:
+                U[nz_rows[:, None], nz_cols] -= np.outer(nz_factors, U[k, nz_cols])
+            U[nz_rows, k] = 0.0
+            if rhs[k] != 0.0:
+                rhs[nz_rows] -= nz_factors * rhs[k]
 
     if abs(U[n - 1, n - 1]) < pivot_eps:
         raise ValueError(

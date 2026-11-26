@@ -44,8 +44,14 @@ def _lu_decompose_internal(
             )
 
         if k < n - 1:
-            A_arr[k + 1 :, k] /= diag_val
-            A_arr[k + 1 :, k + 1 :] -= np.outer(A_arr[k + 1 :, k], A_arr[k, k + 1 :])
+            nz_rows = np.flatnonzero(A_arr[k + 1 :, k]) + (k + 1)
+            if nz_rows.size > 0:
+                A_arr[nz_rows, k] /= diag_val
+                nz_cols = np.flatnonzero(A_arr[k, k + 1 :]) + (k + 1)
+                if nz_cols.size > 0:
+                    A_arr[nz_rows[:, None], nz_cols] -= np.outer(
+                        A_arr[nz_rows, k], A_arr[k, nz_cols]
+                    )
 
     L = np.tril(A_arr, k=-1) + np.eye(n, dtype=float)
     U = np.triu(A_arr)

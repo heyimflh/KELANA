@@ -18,6 +18,7 @@ from src.data_fetcher import (
 from src.data_processor import process_snapshot
 from src.evaluation import run_benchmark, run_compare
 from src.laplace_model import run_laplace_1d_comparison, run_regional_mapping
+from src.validation import run_leave_one_out
 
 
 def setup_logging(verbose: bool = False) -> None:
@@ -344,6 +345,52 @@ def handle_benchmark(args: argparse.Namespace) -> int:
     return config.EXIT_SUCCESS if res["all_gs_converged"] else config.EXIT_NUMERICAL_FAILURE
 
 
+def handle_validate(args: argparse.Namespace) -> int:
+    """Menjalankan validasi leave-one-out dan baseline IDW pada model regional."""
+    out_dir: Path = args.out or config.RESULTS_DIR
+    method = "gauss" if args.method == "all" else ("gauss_seidel" if args.method == "seidel" else args.method)
+
+    try:
+        res = run_leave_one_out(
+            snapshot_path=args.snapshot or config.SNAPSHOT_MANIFEST_JSON,
+            geojson_path=args.geojson or config.KECAMATAN_GEOJSON,
+            adm4_csv=args.adm4,
+            cell_size_m=args.cell_size,
+            target_time=args.target_time,
+            step=args.step,
+            method=method,
+            tol=args.tol,
+            max_iter=args.max_iter,
+            out_csv_dir=out_dir / "csv",
+        )
+    except FileNotFoundError as exc:
+        print(f"[GAGAL] Berkas tidak ditemukan: {exc}", file=sys.stderr)
+        return config.EXIT_EMPTY_OR_INVALID_DATA
+    except ValueError as exc:
+        print(f"[GAGAL] Data tidak valid untuk validasi: {exc}", file=sys.stderr)
+        return config.EXIT_EMPTY_OR_INVALID_DATA
+    except Exception as exc:
+        print(f"[GAGAL] Validasi gagal: {exc}", file=sys.stderr)
+        return config.EXIT_NUMERICAL_FAILURE
+
+    s = res["summary"]
+    print("=" * 78)
+    print("KELANA — VALIDASI LEAVE-ONE-OUT (MODEL REGIONAL vs BASELINE IDW)")
+    print("=" * 78)
+    print(f"Waktu skenario : {s['scenario']} WIB | Metode: {s['method']} | h = {s['cell_size_m']:.0f} m")
+    print(f"Titik dievaluasi : {s['n_points']} (dilewati: {s['skipped_count']})")
+    print("-" * 78)
+    print(f"Model Laplace 2D -> MAE={s['MAE']:.4f} °C | RMSE={s['RMSE']:.4f} °C | MaxErr={s['max_error']:.4f} °C | Bias={s['bias']:+.4f} °C")
+    print(f"Baseline IDW     -> MAE={s['MAE_idw']:.4f} °C | RMSE={s['RMSE_idw']:.4f} °C | MaxErr={s['max_error_idw']:.4f} °C | Bias={s['bias_idw']:+.4f} °C")
+    print("-" * 78)
+    print(f"Keterbatasan     : {s['limitation_statement']}")
+    print(f"Laporan CSV      : {res['csv_path']}")
+    if s["is_synthetic"]:
+        print("[PERINGATAN] Validasi dijalankan pada fixture SYNTHETIC, bukan data BMKG nyata.")
+    print("=" * 78)
+    return config.EXIT_SUCCESS
+
+
 def build_parser() -> argparse.ArgumentParser:
     """Membangun parser argumen CLI sesuai PRD Bagian 13.4 dan 13.5."""
     common = argparse.ArgumentParser(add_help=False)
@@ -398,6 +445,10 @@ def build_parser() -> argparse.ArgumentParser:
     p_bench.add_argument("--no-trend", action="store_true", help="Hanya jalankan ukuran wajib 3,5,7,10")
     p_bench.add_argument("--no-robustness", action="store_true", help="Lewati uji kekokohan")
 
+    p_val = subparsers.add_parser("validate", parents=[common], help="Validasi leave-one-out dan baseline IDW")
+    p_val.add_argument("--geojson", type=Path, default=None, help="Path berkas kebumen_kecamatan.geojson")
+    p_val.add_argument("--adm4", type=Path, default=None, help="Path berkas kebumen_adm4.csv opsional")
+
     return parser
 
 
@@ -424,6 +475,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return handle_compare(args)
     if args.command == "benchmark":
         return handle_benchmark(args)
+    if args.command == "validate":
+        return handle_validate(args)
 
     parser.print_help()
     return config.EXIT_INVALID_ARGS
