@@ -3,11 +3,18 @@
 from __future__ import annotations
 
 import time
+from collections import deque
 from typing import Any
 
 import numpy as np
 
 import config
+from src.grid_generator import (
+    Grid2D,
+    NODE_BOUNDARY,
+    NODE_UNKNOWN,
+    build_index_map,
+)
 from src.solvers import (
     SolverResult,
     gauss_seidel,
@@ -21,12 +28,7 @@ def build_linear_system_1d(
     T_right: float,
     m: int,
 ) -> tuple[np.ndarray, np.ndarray]:
-    """Membangun matriks tridiagonal A dan vektor b untuk kasus Laplace 1D.
-
-    Persamaan titik interior i = 0..m-1:
-        2 * T_i - T_{i-1} - T_{i+1} = 0
-    dengan kondisi batas Dirichlet T_left di ujung kiri dan T_right di ujung kanan.
-    """
+    """Membangun matriks tridiagonal A dan vektor b untuk kasus Laplace 1D."""
     if not isinstance(m, (int, np.integer)) or isinstance(m, bool) or m < 1:
         raise ValueError(f"Jumlah titik interior m harus bilangan bulat >= 1, diterima {m!r}.")
     if not (np.isfinite(T_left) and np.isfinite(T_right)):
@@ -44,6 +46,123 @@ def build_linear_system_1d(
     b[0] += float(T_left)
     b[m_int - 1] += float(T_right)
     return A, b
+
+
+def build_canonical_system(
+    grid: Grid2D,
+) -> tuple[np.ndarray, np.ndarray, dict[tuple[int, int], int], dict[int, tuple[int, int]]]:
+    """Membangun A, b, index_map, inverse_map untuk model Laplace 2D kanonik."""
+    boundary_mask = grid.status == NODE_BOUNDARY
+    if not np.all(np.isfinite(grid.values[boundary_mask])):
+        raise ValueError("Semua simpul BOUNDARY harus memiliki nilai suhu berhingga sebelum menyusun SPL.")
+
+    index_map, inverse_map = build_index_map(grid.status, target_status=NODE_UNKNOWN)
+    n = len(index_map)
+    if n == 0:
+        raise ValueError("Tidak ada simpul UNKNOWN pada grid kanonik.")
+
+    A = np.zeros((n, n), dtype=float)
+    b = np.zeros(n, dtype=float)
+
+    for (i, j), k in index_map.items():
+        A[k, k] = 4.0
+        for ni, nj in ((i - 1, j), (i + 1, j), (i, j - 1), (i, j + 1)):
+            if not (0 <= ni < grid.n_rows and 0 <= nj < grid.n_cols):
+                raise ValueError(f"Simpul UNKNOWN ({i}, {j}) berada di tepi grid tanpa batas.")
+            nbr = (ni, nj)
+            if nbr in index_map:
+                A[k, index_map[nbr]] = -1.0
+            elif grid.status[ni, nj] == NODE_BOUNDARY:
+                b[k] += float(grid.values[ni, nj])
+            else:
+                raise ValueError(
+                    f"Tetangga ({ni}, {nj}) dari simpul ({i}, {j}) berstatus tidak valid: {grid.status[ni, nj]}."
+                )
+
+    return A, b, index_map, inverse_map
+
+
+def map_solution_to_grid(
+    grid: Grid2D,
+    x: np.ndarray,
+    inverse_map: dict[int, tuple[int, int]],
+    source_label: str = "laplace_gauss",
+) -> Grid2D:
+    """Memetakan vektor solusi x kembali ke array 2D grid berdasarkan inverse_map."""
+    if x.shape[0] != len(inverse_map):
+        raise ValueError(
+            f"Panjang solusi x ({x.shape[0]}) tidak cocok dengan jumlah unknown ({len(inverse_map)})."
+        )
+    out = grid.copy()
+    for k, (i, j) in inverse_map.items():
+        out.values[i, j] = float(x[k])
+        out.source[i, j] = source_label
+    return out
+
+
+def _count_graph_components(A: np.ndarray) -> list[list[int]]:
+    """Menemukan komponen terhubung berdasarkan struktur ketetanggaan non-nol A."""
+    n = A.shape[0]
+    visited = [False] * n
+    components: list[list[int]] = []
+
+    for start in range(n):
+        if visited[start]:
+            continue
+        comp: list[int] = []
+        queue: deque[int] = deque([start])
+        visited[start] = True
+        while queue:
+            u = queue.popleft()
+            comp.append(u)
+            neighbors = np.flatnonzero(np.abs(A[u]) > 0.0)
+            for v in neighbors:
+                v_int = int(v)
+                if not visited[v_int]:
+                    visited[v_int] = True
+                    queue.append(v_int)
+        components.append(comp)
+    return components
+
+
+def matrix_diagnostics(
+    A: np.ndarray,
+    b: np.ndarray | None = None,
+) -> dict[str, Any]:
+    """Menghitung diagnostik struktur matriks SPL (simetri, diagonal, dominansi, konektivitas)."""
+    n = A.shape[0]
+    diag = np.diag(A)
+    off_diag = A - np.diag(diag)
+    off_sum = np.sum(np.abs(off_diag), axis=1)
+
+    is_symmetric = bool(np.allclose(A, A.T, atol=1e-12))
+    all_diag_pos = bool(np.all(diag > 0.0))
+    off_nonpos = bool(np.all(off_diag <= 1e-12))
+    weakly_dd = bool(np.all(np.abs(diag) >= off_sum - 1e-12))
+    strictly_dd = bool(np.all(np.abs(diag) > off_sum + 1e-12))
+    strict_rows = int(np.sum(np.abs(diag) > off_sum + 1e-12))
+
+    components = _count_graph_components(A)
+    components_without_dirichlet: list[list[int]] = []
+    if b is not None:
+        for comp in components:
+            # Pada graf Laplacian, baris pada komponen yang bersentuhan dengan Dirichlet
+            # memiliki |diag| > off_sum (baris dominan ketat).
+            has_boundary_connection = any(abs(diag[idx]) > off_sum[idx] + 1e-12 for idx in comp)
+            if not has_boundary_connection:
+                components_without_dirichlet.append(comp)
+
+    return {
+        "n": int(n),
+        "is_symmetric": is_symmetric,
+        "all_diagonal_positive": all_diag_pos,
+        "off_diagonal_nonpositive": off_nonpos,
+        "weakly_diagonally_dominant": weakly_dd,
+        "strictly_diagonally_dominant": strictly_dd,
+        "strictly_dominant_rows": strict_rows,
+        "num_components": len(components),
+        "components_without_dirichlet": components_without_dirichlet,
+    }
 
 
 def _benchmark_single_solve(
@@ -78,7 +197,6 @@ def run_laplace_1d_comparison(
     A, b = build_linear_system_1d(T_left, T_right, m)
     x_ref = np.linalg.solve(A, b)
 
-    # Solusi analitik linear untuk kasus 1D tunak: T(k) = T_left + k*(T_right - T_left)/(m + 1)
     k_idx = np.arange(1, m + 1, dtype=float)
     x_analytic = float(T_left) + k_idx * (float(T_right) - float(T_left)) / float(m + 1)
 
