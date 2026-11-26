@@ -18,6 +18,15 @@ from src.data_fetcher import (
 from src.data_processor import process_snapshot
 from src.evaluation import run_benchmark, run_compare
 from src.laplace_model import run_laplace_1d_comparison, run_regional_mapping
+from src.location_service import (
+    OutsideStudyAreaError,
+    format_location_result,
+    load_or_run_regional_solution,
+    locate_by_coordinate,
+    locate_by_district,
+    locate_by_village,
+    parse_coordinate_pair,
+)
 from src.validation import run_leave_one_out
 
 
@@ -391,6 +400,59 @@ def handle_validate(args: argparse.Namespace) -> int:
     return config.EXIT_SUCCESS
 
 
+def handle_locate(args: argparse.Namespace) -> int:
+    """Menjalankan Location Search berdasarkan desa, koordinat, atau kecamatan."""
+    out_dir: Path = args.out or config.RESULTS_DIR
+    modes_selected = sum(
+        1 for val in (args.village, args.coord, args.district) if val is not None
+    )
+    if modes_selected != 1:
+        print(
+            "[GAGAL] Pilih tepat satu opsi: --village, --coord, atau --district.",
+            file=sys.stderr,
+        )
+        return config.EXIT_INVALID_ARGS
+
+    try:
+        if args.coord is not None:
+            lat, lon = parse_coordinate_pair(args.coord)
+        bundle = load_or_run_regional_solution(
+            snapshot_path=args.snapshot or config.SNAPSHOT_MANIFEST_JSON,
+            geojson_path=args.geojson or config.KECAMATAN_GEOJSON,
+            adm4_csv=args.adm4,
+            cell_size_m=args.cell_size,
+            target_time=args.target_time,
+            step=args.step,
+            tol=args.tol,
+            max_iter=args.max_iter,
+            out_dir=out_dir,
+        )
+        if args.village is not None:
+            res = locate_by_village(args.village, bundle, out_dir=out_dir)
+        elif args.coord is not None:
+            res = locate_by_coordinate(lat, lon, bundle, out_dir=out_dir)
+        else:
+            res = locate_by_district(
+                args.district,
+                bundle,
+                distribution=args.distribution,
+                out_dir=out_dir,
+                make_plot=not args.no_plot,
+            )
+    except OutsideStudyAreaError as exc:
+        print(f"[GAGAL] {exc}", file=sys.stderr)
+        return config.EXIT_OUTSIDE_STUDY_AREA
+    except FileNotFoundError as exc:
+        print(f"[GAGAL] Berkas tidak ditemukan: {exc}", file=sys.stderr)
+        return config.EXIT_EMPTY_OR_INVALID_DATA
+    except ValueError as exc:
+        print(f"[GAGAL] Input lokasi tidak valid: {exc}", file=sys.stderr)
+        return config.EXIT_INVALID_ARGS
+
+    print(format_location_result(res))
+    return config.EXIT_SUCCESS if res["record"]["converged"] else config.EXIT_NUMERICAL_FAILURE
+
+
 def build_parser() -> argparse.ArgumentParser:
     """Membangun parser argumen CLI sesuai PRD Bagian 13.4 dan 13.5."""
     common = argparse.ArgumentParser(add_help=False)
@@ -449,6 +511,14 @@ def build_parser() -> argparse.ArgumentParser:
     p_val.add_argument("--geojson", type=Path, default=None, help="Path berkas kebumen_kecamatan.geojson")
     p_val.add_argument("--adm4", type=Path, default=None, help="Path berkas kebumen_adm4.csv opsional")
 
+    p_loc = subparsers.add_parser("locate", parents=[common], help="Estimasi suhu pada desa, koordinat, atau kecamatan")
+    p_loc.add_argument("--village", type=str, default=None, help="Kode ADM4 atau nama desa/kelurahan")
+    p_loc.add_argument("--coord", type=str, default=None, help="Koordinat 'LAT,LON'")
+    p_loc.add_argument("--district", type=str, default=None, help="Nama kecamatan")
+    p_loc.add_argument("--distribution", action="store_true", help="Tampilkan distribusi seluruh kecamatan")
+    p_loc.add_argument("--geojson", type=Path, default=None, help="Path berkas kebumen_kecamatan.geojson")
+    p_loc.add_argument("--adm4", type=Path, default=None, help="Path berkas kebumen_adm4.csv opsional")
+
     return parser
 
 
@@ -477,6 +547,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return handle_benchmark(args)
     if args.command == "validate":
         return handle_validate(args)
+    if args.command == "locate":
+        return handle_locate(args)
 
     parser.print_help()
     return config.EXIT_INVALID_ARGS

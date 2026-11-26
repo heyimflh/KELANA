@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import time
 from collections import deque
 from pathlib import Path
@@ -432,6 +433,17 @@ def run_regional_mapping(
         out_csv_dir.mkdir(parents=True, exist_ok=True)
         csv_path = out_csv_dir / "temperature_results.csv"
         official_grid.to_dataframe().to_csv(csv_path, index=False)
+        _save_regional_cache(
+            cache_dir=out_csv_dir,
+            scenario_time=chosen_time,
+            fetched_at=proc_summary["fetched_at"],
+            cell_size_m=float(cell_size_m),
+            is_synthetic=is_synthetic,
+            solved_grids=solved_grids,
+            method_results=method_results,
+            scenario_csv_path=temp_out,
+            villages_csv_path=vill_out,
+        )
 
     if make_plot and out_plot_dir is not None:
         out_plot_dir.mkdir(parents=True, exist_ok=True)
@@ -469,3 +481,52 @@ def run_regional_mapping(
         "contour_plot_path": plot_path,
         "proc_summary": proc_summary,
     }
+
+
+def _save_regional_cache(
+    cache_dir: Path,
+    scenario_time: str,
+    fetched_at: str,
+    cell_size_m: float,
+    is_synthetic: bool,
+    solved_grids: dict[str, Grid2D],
+    method_results: dict[str, dict[str, Any]],
+    scenario_csv_path: Path,
+    villages_csv_path: Path,
+) -> None:
+    """Menyimpan cache hasil regional agar Location Search dapat memakainya ulang < 3 detik."""
+    gauss_grid = solved_grids["gauss"]
+    np.savez_compressed(
+        cache_dir / "regional_solution_cache.npz",
+        x_coords=gauss_grid.x_coords,
+        y_coords=gauss_grid.y_coords,
+        X=gauss_grid.X,
+        Y=gauss_grid.Y,
+        status=gauss_grid.status.astype(str),
+        values_gauss=solved_grids["gauss"].values,
+        values_lu=solved_grids["lu"].values,
+        values_gauss_seidel=solved_grids["gauss_seidel"].values,
+        lat=gauss_grid.lat if gauss_grid.lat is not None else np.array([]),
+        lon=gauss_grid.lon if gauss_grid.lon is not None else np.array([]),
+    )
+    gs_res = method_results["gauss_seidel"]["result"]
+    gauss_res = method_results["gauss"]["result"]
+    lu_res = method_results["lu"]["result"]
+    meta = {
+        "scenario_time": scenario_time,
+        "fetched_at": fetched_at,
+        "cell_size_m": float(cell_size_m),
+        "is_synthetic": bool(is_synthetic),
+        "scenario_csv_path": str(scenario_csv_path),
+        "villages_csv_path": str(villages_csv_path),
+        "gauss_residual": float(gauss_res.residual_inf),
+        "lu_residual": float(lu_res.residual_inf),
+        "gs_residual": float(gs_res.residual_inf),
+        "gs_iterations": int(gs_res.iterations) if gs_res.iterations is not None else None,
+        "gs_converged": bool(gs_res.converged),
+        "all_converged": bool(gauss_res.converged and lu_res.converged and gs_res.converged),
+    }
+    (cache_dir / "regional_meta.json").write_text(
+        json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
+
