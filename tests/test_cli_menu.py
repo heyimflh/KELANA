@@ -1,0 +1,71 @@
+"""Pengujian menu interaktif CLI dengan mocking input() untuk alur 01, 02, dan 04."""
+
+from pathlib import Path
+
+from src.cli_menu import run_interactive_menu
+from src.history import list_history
+
+FIXTURE_GEOJSON = Path(__file__).parent / "fixtures" / "synthetic_kebumen_kecamatan.geojson"
+
+
+def test_menu_invalid_input_back_and_end_to_end_01_02_04(tmp_path):
+    # Urutan input simulasi:
+    # - "99" (tidak valid -> diulang)
+    # - "01" (Regional Mapping) -> "2" (snapshot) -> "1" (fixture snapshot) -> "1" (now) -> "y"
+    # - "02" (Location Search) -> "1" (nama desa) -> "y" (reuse sumber+waktu) -> "1" (kecamatan 1) -> "1" (desa 1) -> "y" -> "0" (kembali)
+    # - "04" (Riwayat) -> "1" (lihat detail run terbaru) -> "0" (kembali)
+    # - "00" (Keluar)
+    inputs = iter(
+        [
+            "99",
+            "01",
+            "2",
+            "1",
+            "1",
+            "y",
+            "02",
+            "1",
+            "y",
+            "1",
+            "1",
+            "y",
+            "0",
+            "04",
+            "1",
+            "0",
+            "00",
+        ]
+    )
+    outputs: list[str] = []
+
+    exit_code = run_interactive_menu(
+        out_dir=tmp_path,
+        cell_size_m=2000.0,
+        repeats=2,
+        geojson_override=FIXTURE_GEOJSON,
+        input_fn=lambda prompt: next(inputs),
+        print_fn=outputs.append,
+    )
+
+    assert exit_code == 0
+    full_text = "\n".join(outputs)
+    assert "tidak valid" in full_text
+    assert "RINGKASAN HASIL PEMETAAN" in full_text
+    assert "KELANA - LOCATION RESULT" in full_text
+    assert "Detail Run ID" in full_text
+    assert "Terima kasih" in full_text
+
+    df_hist = list_history(out_dir=tmp_path)
+    assert len(df_hist) == 2
+    assert set(df_hist["jenis"]) == {"map", "locate"}
+
+
+def test_menu_zero_returns_from_submenus(tmp_path):
+    inputs = iter(["1", "0", "2", "0", "3", "0", "0"])
+    outputs: list[str] = []
+    exit_code = run_interactive_menu(
+        out_dir=tmp_path,
+        input_fn=lambda prompt: next(inputs),
+        print_fn=outputs.append,
+    )
+    assert exit_code == 0
