@@ -7,6 +7,12 @@ from typing import Any
 import numpy as np
 
 import config
+from src.cli_theme import (
+    CliTheme,
+    format_human_number,
+    format_human_pct,
+    wrap_bullet_lines,
+)
 from src.grid_generator import Grid2D, NODE_ANCHOR, NODE_OUTSIDE, NODE_UNKNOWN
 from src.interpolation import locate_cell
 from src.solvers import gauss_seidel, gaussian_elimination, lu_doolittle
@@ -245,10 +251,12 @@ def _format_eq_string(eq: dict[str, Any]) -> str:
 def format_step_by_step_sections(
     calc_trace: dict[str, Any],
     solver_metrics: dict[str, Any] | None,
-    width: int = 92,
+    width: int = 94,
+    theme: CliTheme | None = None,
 ) -> list[str]:
-    """Memformat tahapan perhitungan numerik lengkap sebelum hasil akhir ditampilkan."""
-    sep_dash = "-" * width
+    """Memformat tahapan perhitungan numerik lengkap ke dalam panel CLI modern dan tabel rapi."""
+    th = theme or CliTheme(width=width)
+    inner_w = width - 4
     dom = calc_trace["domain"]
     interp = calc_trace["interp_detail"]
     eq = calc_trace["local_eq"]
@@ -257,33 +265,42 @@ def format_step_by_step_sections(
     traces = calc_trace["traces"]
     metrics = solver_metrics or {}
 
-    lines: list[str] = [
-        sep_dash,
-        "[TAHAP 1] DISKRITISASI GRID & PEMBENTUKAN MODEL SPL LAPLACE 2D (A*T = b)",
-        sep_dash,
-        f"  1. Domain Grid Regional : {dom['n_rows']} x {dom['n_cols']} simpul (h = {dom['h']:.0f} m) -> |V| = {dom['domain_nodes']} simpul",
-        f"  2. Klasifikasi Simpul   : {dom['anchor_nodes']} anchor BMKG (Dirichlet)  |  {dom['unknown_nodes']} unknown (variabel T)",
-        f"  3. Matriks Sistem (SPL) : Matriks A ({dom['unknown_nodes']} x {dom['unknown_nodes']}), vektor b ({dom['unknown_nodes']}), batas luar fluks nol",
-    ]
+    lines: list[str] = []
 
+    # --- TAHAP 1: DISKRITISASI & MODEL ---
+    t1_body: list[str] = [
+        f"  Domain Grid Regional  : {dom['n_rows']} x {dom['n_cols']} simpul (h = {dom['h']:.0f} m) -> |V| = {dom['domain_nodes']} simpul",
+        f"  Klasifikasi Simpul    : {dom['anchor_nodes']} anchor BMKG (Dirichlet)  |  {dom['unknown_nodes']} unknown (variabel T)",
+        f"  Sistem Persamaan      : Matriks A ({dom['unknown_nodes']} x {dom['unknown_nodes']}), vektor b ({dom['unknown_nodes']}), batas fluks nol",
+    ]
     if interp["mode"] == "bilinear":
         ci, cj = interp["cell"]
-        lines.append(
-            f"  4. Posisi pada Grid     : Sel ({ci}, {cj}) dengan koordinat lokal u = {interp['u']:.4f}, v = {interp['v']:.4f}"
+        t1_body.append(
+            f"  Posisi Titik pada Sel : Sel ({ci}, {cj}) dengan koordinat relatif u = {interp['u']:.4f}, v = {interp['v']:.4f}"
         )
-        lines.append("     Sudut Sel Pengapit   :")
+        t1_body.append("")
+        t1_body.append(th.bold("  Sudut Sel Pengapit Lokasi:"))
+        corner_rows: list[list[str]] = []
         for c in interp["corners"]:
             r_c, col_c = c["ij"]
-            tag = f"UNKNOWN #{c['u_idx']}" if c["u_idx"] is not None else "ANCHOR (BMKG)"
-            mark = " <-- target u*" if c["u_idx"] == u_star else ""
-            lines.append(
-                f"       - {c['label']} ({r_c:>2},{col_c:>2}) [{tag:<13}] | bobot w = {c['weight']:.4f}{mark}"
+            is_target = c["u_idx"] == u_star
+            status_str = f"UNKNOWN #{c['u_idx']}" if c["u_idx"] is not None else "ANCHOR (BMKG)"
+            role_str = th.yellow("★ Target u*") if is_target else ("Data BMKG" if c["u_idx"] is None else "Variabel SPL")
+            weight_str = f"{c['weight']:.4f} ({c['weight'] * 100.0:5.1f}%)"
+            corner_rows.append([c["label"], f"({r_c:>2}, {col_c:>2})", status_str, weight_str, role_str])
+        t1_body.extend(
+            th.table(
+                ["Sudut", "Grid", "Status Simpul", "Bobot Sel", "Peran"],
+                corner_rows,
+                alignments=["^", "^", "<", ">", "<"],
+                indent="  ",
             )
+        )
     else:
         ni, nj = interp["nearest_ij"]
         tag = f"UNKNOWN #{interp['u_idx']}" if interp["u_idx"] is not None else "ANCHOR (BMKG)"
-        lines.append(
-            f"  4. Posisi pada Grid     : Fallback simpul terdekat ({ni}, {nj}) [{tag}], jarak = {interp['distance_m']:.1f} m"
+        t1_body.append(
+            f"  Posisi Titik pada Grid: Fallback simpul terdekat ({ni}, {nj}) [{tag}], jarak = {interp['distance_m']:.1f} m"
         )
 
     src_note = (
@@ -291,112 +308,212 @@ def format_step_by_step_sections(
         if calc_trace["target_from_cell"]
         else "terdekat (karena seluruh 4 sudut sel berstatus ANCHOR)"
     )
-    lines.append(f"  5. Persamaan Beda Hingga Simpul Target u* = #{u_star} di grid ({tr}, {tc}) [{src_note}]:")
-    lines.append("     Rumus Umum  : d_u * T[u*] - Sum(T_tetangga_unknown) = Sum(T_tetangga_anchor)")
-    nbr_texts = []
+    t1_body.append("")
+    t1_body.append(th.bold(f"  Persamaan Beda Hingga Simpul Target u* = #{u_star} di grid ({tr}, {tc}) [{src_note}]:"))
+    t1_body.append("    Rumus Umum  : d_u * T[u*] - Sum(T_tetangga_unknown) = Sum(T_tetangga_anchor)")
+    nbr_rows: list[list[str]] = []
     for nb in eq["neighbors"]:
+        nr, nc = nb["ij"]
         if nb["u_idx"] is not None:
-            nbr_texts.append(f"{nb['dir']}={nb['ij']}:UNK#{nb['u_idx']}")
+            ket = f"Koefisien -1 pada T[{nb['u_idx']}]"
+            st_lbl = f"UNKNOWN #{nb['u_idx']}"
         elif nb["temp"] is not None:
-            nbr_texts.append(f"{nb['dir']}={nb['ij']}:ANC({nb['temp']:.2f}C)")
+            ket = f"Pindah ke ruas kanan (+{nb['temp']:.2f} °C)"
+            st_lbl = "ANCHOR (BMKG)"
         else:
-            nbr_texts.append(f"{nb['dir']}={nb['ij']}:LUAR")
-    lines.append(f"     Tetangga    : {' | '.join(nbr_texts)}")
-    lines.append(f"     Persamaan   : {_format_eq_string(eq)}")
+            ket = "Di luar Kebumen (fluks = 0)"
+            st_lbl = "OUTSIDE"
+        nbr_rows.append([nb["dir"], f"({nr:>2}, {nc:>2})", st_lbl, ket])
+    t1_body.extend(
+        th.table(
+            ["Arah", "Grid", "Status", "Kontribusi pada Persamaan"],
+            nbr_rows,
+            alignments=["<", "^", "<", "<"],
+            indent="    ",
+        )
+    )
+    t1_body.extend(
+        wrap_bullet_lines(
+            th.cyan(_format_eq_string(eq)),
+            "    Persamaan   : ",
+            "                  ",
+            inner_w,
+        )
+    )
+    lines.extend(
+        th.panel(
+            "[TAHAP 1] DISKRITISASI GRID & PEMBENTUKAN MODEL SPL LAPLACE 2D (A·T = b)",
+            t1_body,
+            width=width,
+            accent="cyan",
+        )
+    )
 
-    # --- TAHAP 2A: GAUSS ---
+    # --- TAHAP 2A: ELIMINASI GAUSS ---
     tg = traces["gauss"]
     g_init = tg["init"]
     g_time_ms = float(metrics["gauss"]["time_s"]) * 1000.0 if "gauss" in metrics else None
-    lines.extend(
-        [
-            "",
-            sep_dash,
-            "[TAHAP 2A] PROSES PENYELESAIAN — METODE 1: ELIMINASI GAUSS (PARTIAL PIVOTING)",
-            sep_dash,
-            "  Langkah 1 — Inisialisasi Matriks Diperbesar [A | b]",
-            f"    - Ukuran [A|b]: {g_init['n']} x {g_init['n'] + 1}  |  ||b||_inf = {g_init['b_norm_inf']:.4f} °C",
-            f"    - Baris awal target u*=#{u_star}: A[{u_star},{u_star}] = {g_init['target_diag']:.4f}, b[{u_star}] = {g_init['target_rhs']:.4f} ({g_init['target_nnz']} suku)",
-            f"  Langkah 2 — Eliminasi Maju + Partial Pivoting (k = 0 s.d. {max(0, g_init['n'] - 2)})",
-        ]
-    )
-    for fs in tg["forward_steps"]:
-        swap_note = f"swap baris {fs['k']}<->{fs['p_row']}" if fs["swapped"] else "tanpa swap"
-        tag_k = " (kolom u*)" if fs["k"] == u_star else (" (akhir)" if fs["k"] == g_init["n"] - 2 else "")
-        lines.append(
-            f"    - k = {fs['k']:<4}{tag_k:<11}: pivot = {fs['pivot_val']:>10.6f} ({swap_note}), "
-            f"b'[{fs['k']}] = {fs['rhs_k']:>10.4f}, eliminasi {fs['eliminated_count']} baris"
-        )
-        se = fs.get("sample_elim")
-        if se is not None:
-            lines.append(
-                f"      contoh baris {se['row']}: m = {se['a_rk_before']:.6f} / {fs['pivot_val']:.6f} = {se['factor']:.6f}; "
-                f"b'[{se['row']}]: {se['rhs_before']:.4f} -> {se['rhs_after']:.4f}"
-            )
     g_up = tg["upper"]
-    lines.extend(
+    t2a_body: list[str] = [
+        th.bold("  1. Inisialisasi Matriks Diperbesar [A | b]"),
+        f"     Ukuran [A|b]        : {g_init['n']} x {g_init['n'] + 1}  |  Maks ruas kanan ||b||_inf = {g_init['b_norm_inf']:.4f} °C",
+        f"     Baris awal target   : A[{u_star},{u_star}] = {g_init['target_diag']:.4f}, b[{u_star}] = {g_init['target_rhs']:.4f} ({g_init['target_nnz']} suku)",
+        "",
+        th.bold(f"  2. Eliminasi Maju dengan Partial Pivoting (k = 0 s.d. {max(0, g_init['n'] - 2)})"),
+    ]
+    fwd_rows: list[list[str]] = []
+    for fs in tg["forward_steps"]:
+        tag_k = " (u*)" if fs["k"] == u_star else (" (akhir)" if fs["k"] == g_init["n"] - 2 else "")
+        swap_str = f"b.{fs['p_row']}" if fs["swapped"] else "Tetap"
+        se = fs.get("sample_elim")
+        sample_str = f"b.{se['row']}: m={se['factor']:+.4f}" if se is not None else "-"
+        fwd_rows.append(
+            [
+                f"k={fs['k']}{tag_k}",
+                f"{fs['pivot_val']:.6f}",
+                swap_str,
+                f"{fs['rhs_k']:.4f}",
+                f"{fs['eliminated_count']} brs",
+                sample_str,
+            ]
+        )
+    t2a_body.extend(
+        th.table(
+            ["Langkah", "Pivot", "Swap", "b'[k]", "Reduksi", "Contoh Pengali"],
+            fwd_rows,
+            alignments=["<", ">", "^", ">", ">", "<"],
+            indent="     ",
+        )
+    )
+    t2a_body.extend(
         [
-            f"    - Ringkasan eliminasi: total {tg['pivot_swaps']} pertukaran baris, {tg['total_eliminations']} reduksi baris",
-            "  Langkah 3 — Matriks Segitiga Atas [U | b']",
-            f"    - Pivot akhir U[{g_init['n'] - 1},{g_init['n'] - 1}] = {g_up['last_pivot']:.6f}, b'[{g_init['n'] - 1}] = {g_up['last_rhs']:.4f}",
-            f"    - Baris target u*=#{u_star} di U: U[{u_star},{u_star}] = {g_up['target_upper_diag']:.6f}, "
-            f"b'[{u_star}] = {g_up['target_upper_rhs']:.4f} ({g_up['target_upper_nnz']} suku kanan tak-nol)",
-            f"  Langkah 4 — Substitusi Mundur (i = {g_init['n'] - 1} turun ke 0)",
+            f"     Total Operasi       : {tg['pivot_swaps']} pertukaran baris, {tg['total_eliminations']} reduksi baris",
+            "",
+            th.bold("  3. Matriks Segitiga Atas [U | b'] & Substitusi Mundur"),
+            f"     Pivot Akhir U[n-1]  : {g_up['last_pivot']:.6f}  |  Target U[{u_star},{u_star}] = {g_up['target_upper_diag']:.6f} ({g_up['target_upper_nnz']} suku kanan)",
         ]
     )
+    bwd_rows: list[list[str]] = []
     for bs in tg["backward_steps"]:
         tag_i = " (u*)" if bs["i"] == u_star else ""
-        lines.append(
-            f"    - i = {bs['i']:<4}{tag_i:<5}: T[{bs['i']}] = ({bs['rhs_i']:.6f} - ({bs['tail_sum']:.6f})) "
-            f"/ {bs['diag']:.6f} = {bs['x_i']:.15f} °C"
+        bwd_rows.append(
+            [
+                f"T[{bs['i']}]{tag_i}",
+                f"{bs['rhs_i']:.4f}",
+                f"{bs['tail_sum']:.4f}",
+                f"{bs['diag']:.6f}",
+                f"{bs['x_i']:.15f}",
+            ]
         )
-    lines.append(
-        f"  Langkah 5 — Verifikasi Gauss: Residual = {calc_trace['residuals']['gauss']:.3e}"
-        + (f"  |  Waktu = {g_time_ms:.2f} ms" if g_time_ms is not None else "")
+    t2a_body.extend(
+        th.table(
+            ["Variabel", "b'[i]", "Sum(U·T)", "Pivot U[i,i]", "Hasil Suhu (°C)"],
+            bwd_rows,
+            alignments=["<", ">", ">", ">", ">"],
+            indent="     ",
+        )
+    )
+    t2a_body.append(
+        "  4. Verifikasi Gauss    : "
+        + th.badge_ok(f"Residual = {calc_trace['residuals']['gauss']:.3e}")
+        + (f"  |  Waktu Komputasi = {g_time_ms:.2f} ms" if g_time_ms is not None else "")
+    )
+    lines.append("")
+    lines.extend(
+        th.panel(
+            "[TAHAP 2A] METODE 1 — ELIMINASI GAUSS (PARTIAL PIVOTING)",
+            t2a_body,
+            badge="Metode Utama",
+            width=width,
+            accent="blue",
+        )
     )
 
-    # --- TAHAP 2B: LU DOOLITTLE ---
+    # --- TAHAP 2B: DEKOMPOSISI LU DOOLITTLE ---
     tl = traces["lu"]
     l_time_ms = float(metrics["lu"]["time_s"]) * 1000.0 if "lu" in metrics else None
-    lines.extend(
-        [
-            "",
-            sep_dash,
-            "[TAHAP 2B] PROSES PENYELESAIAN — METODE 2: DEKOMPOSISI LU DOOLITTLE (PA = LU)",
-            sep_dash,
-            f"  Langkah 1 — Inisialisasi Faktorisasi PA = LU pada Sistem {tl['n']} x {tl['n']} (diag(L) = 1)",
-            f"  Langkah 2 — Faktorisasi Doolittle (total pertukaran baris = {tl['pivot_swaps']})",
-        ]
-    )
+    t2b_body: list[str] = [
+        th.bold(f"  1. Inisialisasi & Faktorisasi PA = LU pada Sistem {tl['n']} x {tl['n']} (diag(L) = 1)"),
+        f"     Total Pertukaran    : {tl['pivot_swaps']} baris  |  Galat Faktorisasi ||PA - LU||_inf = {tl['pa_minus_lu_inf']:.3e}",
+    ]
+    fact_rows: list[list[str]] = []
     for fk in tl["fact_steps"]:
         tag_k = " (u*)" if fk["k"] == u_star else ""
-        swap_note = f"swap->{fk['p_row']}" if fk["swapped"] else "tetap"
+        swap_str = f"b.{fk['p_row']}" if fk["swapped"] else "Tetap"
         sl = fk.get("sample_l")
-        sl_txt = f", contoh L[{sl['row']},{fk['k']}] = {sl['l_rk']:.6f}" if sl is not None else ""
-        lines.append(
-            f"    - k = {fk['k']:<4}{tag_k:<5}: U[{fk['k']},{fk['k']}] = {fk['u_kk']:>10.6f} ({swap_note}), "
-            f"hitung {fk['l_mults_count']} pengali L{sl_txt}"
+        sl_txt = f"L[{sl['row']},{fk['k']}]={sl['l_rk']:+.4f}" if sl is not None else "-"
+        fact_rows.append(
+            [
+                f"k={fk['k']}{tag_k}",
+                f"{fk['u_kk']:.6f}",
+                swap_str,
+                f"{fk['l_mults_count']} suku",
+                sl_txt,
+            ]
         )
-    lines.append(
-        f"    - Verifikasi faktorisasi ||PA - LU||_inf = {tl['pa_minus_lu_inf']:.3e}"
+    t2b_body.extend(
+        th.table(
+            ["Langkah", "Pivot U[k,k]", "Perm", "Pengali L", "Contoh Faktor L"],
+            fact_rows,
+            alignments=["<", ">", "^", ">", "<"],
+            indent="     ",
+        )
     )
-    lines.append(f"  Langkah 3 — Substitusi Maju (L*y = P*b, i = 0 s.d. {tl['n'] - 1})")
+    t2b_body.extend(["", th.bold(f"  2. Substitusi Maju (L·y = P·b, i = 0 s.d. {tl['n'] - 1})")])
+    fwd_lu_rows: list[list[str]] = []
     for fs in tl["forward_sub_steps"]:
         tag_i = " (u*)" if fs["i"] == u_star else ""
-        lines.append(
-            f"    - i = {fs['i']:<4}{tag_i:<5}: y[{fs['i']}] = {fs['pb_i']:.6f} - ({fs['head_sum']:.6f}) "
-            f"= {fs['y_i']:.9f} ({fs['head_terms_count']} suku L)"
+        fwd_lu_rows.append(
+            [
+                f"y[{fs['i']}]{tag_i}",
+                f"{fs['pb_i']:.4f}",
+                f"{fs['head_sum']:.4f}",
+                f"{fs['head_terms_count']} suku",
+                f"{fs['y_i']:.9f}",
+            ]
         )
-    lines.append(f"  Langkah 4 — Substitusi Mundur (U*T = y, i = {tl['n'] - 1} turun ke 0)")
+    t2b_body.extend(
+        th.table(
+            ["Variabel", "(Pb)[i]", "Sum(L·y)", "Suku L", "Hasil y[i]"],
+            fwd_lu_rows,
+            alignments=["<", ">", ">", ">", ">"],
+            indent="     ",
+        )
+    )
+    t2b_body.extend(["", th.bold(f"  3. Substitusi Mundur (U·T = y, i = {tl['n'] - 1} turun ke 0)")])
+    bwd_lu_rows: list[list[str]] = []
     for bs in tl["backward_sub_steps"]:
         tag_i = " (u*)" if bs["i"] == u_star else ""
-        lines.append(
-            f"    - i = {bs['i']:<4}{tag_i:<5}: T[{bs['i']}] = ({bs['y_i']:.6f} - ({bs['tail_sum']:.6f})) "
-            f"/ {bs['u_diag']:.6f} = {bs['x_i']:.15f} °C"
+        bwd_lu_rows.append(
+            [
+                f"T[{bs['i']}]{tag_i}",
+                f"{bs['y_i']:.4f}",
+                f"{bs['tail_sum']:.4f}",
+                f"{bs['u_diag']:.6f}",
+                f"{bs['x_i']:.15f}",
+            ]
         )
-    lines.append(
-        f"  Langkah 5 — Verifikasi LU Doolittle: Residual = {calc_trace['residuals']['lu']:.3e}"
-        + (f"  |  Waktu = {l_time_ms:.2f} ms" if l_time_ms is not None else "")
+    t2b_body.extend(
+        th.table(
+            ["Variabel", "y[i]", "Sum(U·T)", "Pivot U[i,i]", "Hasil Suhu (°C)"],
+            bwd_lu_rows,
+            alignments=["<", ">", ">", ">", ">"],
+            indent="     ",
+        )
+    )
+    t2b_body.append(
+        "  4. Verifikasi LU       : "
+        + th.badge_ok(f"Residual = {calc_trace['residuals']['lu']:.3e}")
+        + (f"  |  Waktu Komputasi = {l_time_ms:.2f} ms" if l_time_ms is not None else "")
+    )
+    lines.append("")
+    lines.extend(
+        th.panel(
+            "[TAHAP 2B] METODE 2 — DEKOMPOSISI LU DOOLITTLE (PA = LU)",
+            t2b_body,
+            width=width,
+            accent="blue",
+        )
     )
 
     # --- TAHAP 2C: GAUSS-SEIDEL ---
@@ -404,53 +521,71 @@ def format_step_by_step_sections(
     gs_time_ms = float(metrics["gauss_seidel"]["time_s"]) * 1000.0 if "gauss_seidel" in metrics else None
     gs_conv_txt = "KONVERGEN (SUKSES)" if calc_trace["gs_converged"] else "BELUM KONVERGEN"
     dd_txt = "YA" if tgs["is_weakly_dd"] else "TIDAK"
-    nbr_gs_terms = " + ".join(f"({val:.1f}*T[{c}])" for c, val in tgs["target_neighbors"])
-    lines.extend(
-        [
-            "",
-            sep_dash,
-            "[TAHAP 2C] PROSES PENYELESAIAN — METODE 3: ITERASI GAUSS-SEIDEL",
-            sep_dash,
-            "  Langkah 1 — Pemeriksaan Syarat Konvergensi",
-            f"    - Semua diagonal |a_ii| >= 1e-12: YA  |  Weakly Diagonally Dominant: {dd_txt}",
-            "  Langkah 2 — Tebakan Awal & Persamaan Iterasi Simpul Target u*",
-            f"    - Tebakan awal T[{u_star}]^(0) = {tgs['x0_target']:.1f} °C  |  "
-            f"Stop jika Galat Rel < {tgs['tol']:.1e} & Residual < {tgs['residual_tol']:.1e}",
-            f"    - Rumus: T[{u_star}]^(k+1) = ({tgs['rhs_target']:.4f} - [{nbr_gs_terms}]) / {tgs['diag_target']:.1f}",
-            f"  Langkah 3 — Jejak Perkembangan Iterasi Nyata (Simpul Target u* = #{u_star})",
-            "    " + "-" * (width - 4),
-            f"    {'Iter':>4} | {'Nilai T[u*] (°C)':>21} | {'Delta T[u*]':>13} | {'Galat Rel Global':>16} | {'Status'}",
-            "    " + "-" * (width - 4),
-        ]
-    )
-    for row in _select_gs_checkpoints(tgs["history"]):
-        delta_s = "-" if row["iter"] == 0 else f"{row['delta_target']:.3e}"
-        rel_s = "inf" if not np.isfinite(row["rel_error"]) else f"{row['rel_error']:.3e}"
-        lines.append(
-            f"    {row['iter']:>4} | {row['x_target']:>21.15f} | {delta_s:>13} | {rel_s:>16} | {row['status']}"
+    nbr_gs_terms = " + ".join(f"({val:.0f}*T[{c}])" for c, val in tgs["target_neighbors"])
+    t2c_body: list[str] = [
+        th.bold("  1. Pemeriksaan Syarat Konvergensi & Rumus Iterasi"),
+        f"     Diagonal != 0 : YA  |  Dominan Diagonal Lemah : {dd_txt}  |  Tebakan T[{u_star}]^(0) = {tgs['x0_target']:.1f} °C",
+        f"     Kriteria Henti: Galat Rel < {format_human_pct(tgs['tol'] * 100.0, max_decimals=6)} DAN Residual < {tgs['residual_tol']:.1e}",
+    ]
+    t2c_body.extend(
+        wrap_bullet_lines(
+            f"T[{u_star}]^(k+1) = ({tgs['rhs_target']:.4f} - [{nbr_gs_terms}]) / {tgs['diag_target']:.1f}",
+            "     Rumus Iterasi : ",
+            "                     ",
+            inner_w,
         )
+    )
+    t2c_body.extend(["", th.bold(f"  2. Jejak Perkembangan Iterasi Nyata (Simpul Target u* = #{u_star})")])
+
+    gs_rows: list[list[str]] = []
+    for row in _select_gs_checkpoints(tgs["history"]):
+        delta_s = "-" if row["iter"] == 0 else format_human_number(row["delta_target"], min_decimals=6, max_decimals=12)
+        if not np.isfinite(row["rel_error"]):
+            rel_s = "-"
+        else:
+            rel_s = format_human_pct(row["rel_error"] * 100.0, max_decimals=10)
+        st_raw = row["status"]
+        st_disp = th.green("KONVERGEN") if st_raw == "KONVERGEN" else st_raw
+        gs_rows.append([str(row["iter"]), f"{row['x_target']:.15f}", delta_s, rel_s, st_disp])
+    t2c_body.extend(
+        th.table(
+            ["Iter", "Nilai T[u*] (°C)", "Delta T", "Galat Rel (%)", "Status"],
+            gs_rows,
+            alignments=[">", ">", ">", ">", "<"],
+            indent="     ",
+        )
+    )
+    badge_gs = (
+        th.badge_ok(f"{gs_conv_txt} ({calc_trace['gs_iterations']} iter)")
+        if calc_trace["gs_converged"]
+        else th.badge_err(f"{gs_conv_txt} ({calc_trace['gs_iterations']} iter)")
+    )
+    t2c_body.append(
+        "  3. Verifikasi        : "
+        + badge_gs
+        + f" | R = {calc_trace['residuals']['gauss_seidel']:.3e}"
+        + (f" | {gs_time_ms:.2f} ms" if gs_time_ms is not None else "")
+    )
+    lines.append("")
     lines.extend(
-        [
-            "    " + "-" * (width - 4),
-            f"  Langkah 4 — Verifikasi Gauss-Seidel: {gs_conv_txt} pada iterasi ke-{calc_trace['gs_iterations']}  |  "
-            f"Residual = {calc_trace['residuals']['gauss_seidel']:.3e}"
-            + (f"  |  Waktu = {gs_time_ms:.2f} ms" if gs_time_ms is not None else ""),
-        ]
+        th.panel(
+            "[TAHAP 2C] METODE 3 — ITERASI GAUSS-SEIDEL",
+            t2c_body,
+            width=width,
+            accent="blue",
+        )
     )
 
     # --- TAHAP 3: PASCAPEMROSESAN INTERPOLASI ---
-    lines.extend(["", sep_dash])
+    lines.append("")
     if interp["mode"] == "bilinear":
         c0, c1, c2, c3 = interp["corners"]
-        lines.extend(
-            [
-                "[TAHAP 3] PASCAPEMROSESAN — INTERPOLASI BILINEAR KE KOORDINAT LOKASI",
-                sep_dash,
-                "  Rumus : T(x,y) = w11*T(Q11) + w21*T(Q21) + w12*T(Q12) + w22*T(Q22)",
-                f"  Bobot : w11={c0['weight']:.6f}, w21={c1['weight']:.6f}, w12={c2['weight']:.6f}, w22={c3['weight']:.6f}",
-                "  Kontribusi Nilai Simpul per Metode:",
-            ]
-        )
+        t3_body: list[str] = [
+            "  Rumus : T(x, y) = w11·T(Q11) + w21·T(Q21) + w12·T(Q12) + w22·T(Q22)",
+            f"  Bobot : w11 = {c0['weight']:.6f} | w21 = {c1['weight']:.6f} | w12 = {c2['weight']:.6f} | w22 = {c3['weight']:.6f}",
+            "",
+        ]
+        interp_rows: list[list[str]] = []
         for m_label, v_key in (("Gauss", "val_gauss"), ("LU Doolittle", "val_lu"), ("Gauss-Seidel", "val_gs")):
             t_out = (
                 c0["weight"] * c0[v_key]
@@ -458,20 +593,47 @@ def format_step_by_step_sections(
                 + c2["weight"] * c2[v_key]
                 + c3["weight"] * c3[v_key]
             )
-            lines.append(
-                f"    - {m_label:<12}: Q11={c0[v_key]:.6f}, Q21={c1[v_key]:.6f}, Q12={c2[v_key]:.6f}, Q22={c3[v_key]:.6f} -> {t_out:.15f} °C"
+            interp_rows.append(
+                [
+                    m_label,
+                    f"{c0[v_key]:.5f}",
+                    f"{c1[v_key]:.5f}",
+                    f"{c2[v_key]:.5f}",
+                    f"{c3[v_key]:.5f}",
+                    f"{t_out:.15f}",
+                ]
             )
+        t3_body.extend(
+            th.table(
+                ["Metode", "Q11 (°C)", "Q21 (°C)", "Q12 (°C)", "Q22 (°C)", "Hasil Akhir (°C)"],
+                interp_rows,
+                alignments=["<", ">", ">", ">", ">", ">"],
+                indent="  ",
+            )
+        )
+        lines.extend(
+            th.panel(
+                "[TAHAP 3] PASCAPEMROSESAN — INTERPOLASI BILINEAR KE KOORDINAT LOKASI",
+                t3_body,
+                width=width,
+                accent="cyan",
+            )
+        )
     else:
         ni, nj = interp["nearest_ij"]
+        t3_body = [
+            f"  Karena ada sudut sel di luar batas Kebumen, digunakan simpul valid terdekat ({ni}, {nj}):",
+            f"    - Gauss        : {interp['val_gauss']:.15f} °C",
+            f"    - LU Doolittle : {interp['val_lu']:.15f} °C",
+            f"    - Gauss-Seidel : {interp['val_gs']:.15f} °C",
+        ]
         lines.extend(
-            [
+            th.panel(
                 "[TAHAP 3] PASCAPEMROSESAN — INTERPOLASI SIMPUL TERDEKAT (NEAREST)",
-                sep_dash,
-                f"  Karena ada sudut sel di luar batas Kebumen, digunakan simpul valid terdekat ({ni}, {nj}):",
-                f"    - Gauss        : {interp['val_gauss']:.15f} °C",
-                f"    - LU Doolittle : {interp['val_lu']:.15f} °C",
-                f"    - Gauss-Seidel : {interp['val_gs']:.15f} °C",
-            ]
+                t3_body,
+                width=width,
+                accent="cyan",
+            )
         )
 
     return lines

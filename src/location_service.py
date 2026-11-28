@@ -13,6 +13,12 @@ import shapely
 from shapely.geometry import Point
 
 import config
+from src.cli_theme import (
+    CliTheme,
+    format_human_delta,
+    format_human_pct,
+    format_short_path,
+)
 from src.coordinate_converter import to_geo, to_utm
 from src.data_fetcher import load_snapshot_manifest
 from src.data_processor import process_snapshot, select_scenario_time
@@ -671,20 +677,27 @@ def locate_by_district(
     }
 
 
-def _fmt_pairwise_diff(label: str, val_a: float, val_b: float) -> str:
-    """Memformat perbandingan selisih dua metode secara bertanda, absolut, dan persen."""
+def _fmt_pairwise_row(label: str, val_a: float, val_b: float) -> list[str]:
+    """Menyusun baris tabel selisih antar-metode dalam desimal penuh dan persen biasa."""
     diff = val_a - val_b
     abs_diff = abs(diff)
     denom = max(abs(val_a), abs(val_b), 1e-12)
     pct_diff = (abs_diff / denom) * 100.0
-    return (
-        f"  {label:<32}: {diff:+.3e} °C  "
-        f"(|Delta| = {abs_diff:.3e} °C | Selisih Rel = {pct_diff:.3e} %)"
-    )
+    return [
+        label,
+        format_human_delta(diff, decimals=15, unit="°C"),
+        format_human_pct(pct_diff),
+    ]
 
 
-def format_location_result(res: dict[str, Any]) -> str:
-    """Memformat langkah penyelesaian numerik runtut dan hasil akhir Location Search."""
+def format_location_result(
+    res: dict[str, Any],
+    use_color: bool | None = None,
+) -> str:
+    """Memformat langkah penyelesaian numerik runtut dan hasil akhir Location Search secara profesional."""
+    width = 96
+    th = CliTheme(use_color=use_color, width=width)
+
     r = res["record"]
     anchor_val = r["t_bmkg_anchor"]
     has_anchor = anchor_val is not None and not (isinstance(anchor_val, float) and np.isnan(anchor_val))
@@ -696,25 +709,6 @@ def format_location_result(res: dict[str, Any]) -> str:
     t_lu = float(r["t_lu"])
     t_seidel = float(r["t_seidel"])
 
-    def _fmt_row(label: str, temp_val: float, key: str, note: str) -> str:
-        m = metrics.get(key) or {}
-        er_pct = m.get("er_pct")
-        er_str = f"{float(er_pct):.3e} %" if er_pct is not None else "-"
-        res_val = m.get("residual_inf")
-        if res_val is None and key == "gauss":
-            res_val = r["residual"]
-        res_str = f"{float(res_val):.3e}" if res_val is not None else "-"
-        t_s = m.get("time_s")
-        time_str = f"{float(t_s) * 1000.0:.2f} ms" if t_s is not None else "-"
-        return (
-            f" {label:<14} | {temp_val:>21.15f} | {er_str:<13} | "
-            f"{res_str:<10} | {time_str:>9} | {note}"
-        )
-
-    width = 92
-    sep_eq = "=" * width
-    sep_dash = "-" * width
-
     x_utm = res.get("x_utm")
     y_utm = res.get("y_utm")
     coord_utm_txt = (
@@ -722,73 +716,113 @@ def format_location_result(res: dict[str, Any]) -> str:
         if x_utm is not None and y_utm is not None
         else ""
     )
+    station_badge = "STASIUN BMKG (ANCHOR)" if has_anchor else "NON-STASIUN (ESTIMASI SPASIAL)"
 
-    lines = [
-        sep_eq,
-        "KELANA - LOCATION RESULT & LANGKAH PENYELESAIAN NUMERIK".center(width),
-        sep_eq,
-        "INFORMASI LOKASI",
-        f"  Desa / Kecamatan        : {r['village']} / {r['district']}",
-        f"  Kabupaten / Provinsi    : {'SYNTHETIC Kebumen' if res['is_synthetic'] else 'Kabupaten Kebumen'} / Jawa Tengah",
-        f"  Koordinat (Lat, Lon)    : {r['lat']:.6f}, {r['lon']:.6f}{coord_utm_txt}",
-        f"  Waktu Prakiraan BMKG    : {r['forecast_time']} WIB",
-        "",
+    header_meta = [
+        f"Desa / Kecamatan     : {r['village']} / {r['district']}",
+        f"Wilayah Studi        : {'SYNTHETIC Kebumen' if res['is_synthetic'] else 'Kabupaten Kebumen'}, Jawa Tengah",
+        f"Koordinat (Lat, Lon) : {r['lat']:.6f}, {r['lon']:.6f}{coord_utm_txt}",
+        f"Waktu Prakiraan BMKG : {r['forecast_time']} WIB  |  Status: {station_badge}",
     ]
+    lines: list[str] = [""]
+    lines.extend(
+        th.banner(
+            "KELANA - LOCATION RESULT & LANGKAH PENYELESAIAN NUMERIK",
+            subtitle="Kebumen Temperature Estimation System — 2D Steady-State Laplace Solver",
+            meta_lines=header_meta,
+            width=width,
+        )
+    )
+    lines.append("")
 
     calc_trace = res.get("calc_trace")
     if calc_trace is not None:
-        lines.extend(format_step_by_step_sections(calc_trace, metrics, width=width))
+        lines.extend(format_step_by_step_sections(calc_trace, metrics, width=width, theme=th))
         lines.append("")
 
+    # --- TAHAP 4: HASIL AKHIR, GALAT (%), WAKTU & SELISIH ---
     gs_note = f"{gs_iter} iter" if gs_iter is not None else "Iteratif"
-    lines.extend(
-        [
-            sep_eq,
-            "[TAHAP 4] HASIL AKHIR, GALAT, WAKTU & SELISIH KETIGA METODE".center(width),
-            sep_eq,
-            "RINGKASAN ESTIMASI",
-            f"  Estimated Temperature   : {t_gauss:.2f} °C  (Metode Utama: Eliminasi Gauss)",
-        ]
-    )
+    method_rows: list[list[str]] = []
+    residuals_summary: list[str] = []
+    for label, temp_val, key, note in (
+        ("Gauss (Utama)", t_gauss, "gauss", "Langsung"),
+        ("LU Doolittle", t_lu, "lu", "Langsung"),
+        ("Gauss-Seidel", t_seidel, "gauss_seidel", gs_note),
+    ):
+        m = metrics.get(key) or {}
+        er_pct = m.get("er_pct")
+        er_str = format_human_pct(float(er_pct)) if er_pct is not None else "-"
+        res_val = m.get("residual_inf")
+        if res_val is None and key == "gauss":
+            res_val = r["residual"]
+        if res_val is not None:
+            residuals_summary.append(f"{label.split(' ')[0]}={float(res_val):.3e}")
+        t_s = m.get("time_s")
+        time_str = f"{float(t_s) * 1000.0:.2f} ms" if t_s is not None else "-"
+        temp_disp = th.bold_cyan(f"{temp_val:.15f}") if key == "gauss" else f"{temp_val:.15f}"
+        method_rows.append([label, temp_disp, er_str, time_str, note])
+
+    t4_body: list[str] = [
+        th.bold("  Ringkasan Estimasi"),
+        f"    Suhu Estimasi Resmi   : {th.green(f'{t_gauss:.2f} °C')}  (Metode Utama: Eliminasi Gauss)",
+    ]
     if has_anchor:
-        lines.append(f"  BMKG Forecast (anchor)  : {float(anchor_val):.2f} °C")
-    lines.extend(
+        t4_body.append(f"    BMKG Forecast (anchor): {float(anchor_val):.2f} °C  (data prakiraan asli BMKG di titik ini)")
+    conv_badge = th.badge_ok(f"{conv_str} ({gs_iter if gs_iter is not None else '-'} iterasi)") if r["converged"] else th.badge_err(conv_str)
+    t4_body.extend(
         [
-            "  Model                   : 2D Laplace Equation (regional)",
-            f"  Interpolation           : {r['interp']}",
-            f"  Status Konvergensi      : {conv_str} (Iterasi Gauss-Seidel: {gs_iter if gs_iter is not None else '-'})",
+            f"    Model & Interpolasi   : 2D Laplace Equation (regional) | {r['interp']}",
+            f"    Status Konvergensi    : {conv_badge}",
             "",
-            "TABEL HASIL AKHIR TIAP METODE (PRESISI PENUH 15 DESIMAL)",
-            sep_dash,
-            f" {'Metode':<14} | {'Hasil Akhir Suhu (°C)':<21} | {'Galat Rel (%)':<13} | {'Residual':<10} | {'Waktu':>9} | {'Ket.'}",
-            sep_dash,
-            _fmt_row("Gauss (Utama)", t_gauss, "gauss", "Langsung"),
-            _fmt_row("LU Doolittle", t_lu, "lu", "Langsung"),
-            _fmt_row("Gauss-Seidel", t_seidel, "gauss_seidel", gs_note),
-            sep_dash,
-            "",
-            "PERBANDINGAN SELISIH HASIL AKHIR ANTAR-METODE",
-            _fmt_pairwise_diff("1. Gauss vs LU Doolittle", t_gauss, t_lu),
-            _fmt_pairwise_diff("2. Gauss vs Gauss-Seidel", t_gauss, t_seidel),
-            _fmt_pairwise_diff("3. LU Doolittle vs Gauss-Seidel", t_lu, t_seidel),
-            "  Catatan : - Gauss dan LU Doolittle sama-sama metode langsung 64-bit, sehingga",
-            "              selisihnya berada pada batas presisi mesin (~0 s.d. 1e-14 °C).",
-            "            - Gauss-Seidel berhenti iteratif pada toleransi 1e-6, sehingga muncul",
-            "              selisih riil terhadap metode langsung pada digit desimal ke-8 s.d. ke-15.",
+            th.bold("  Tabel Hasil Akhir Tiap Metode (Presisi Penuh 15 Desimal & Galat Persen Biasa)"),
         ]
     )
+    t4_body.extend(
+        th.table(
+            ["Metode", "Hasil Akhir (°C)", "Galat Rel (%)", "Waktu", "Ket."],
+            method_rows,
+            alignments=["<", ">", ">", ">", "<"],
+            indent="  ",
+        )
+    )
+    if residuals_summary:
+        t4_body.append(th.dim(f"  Residual (maks |A·T - b|): {'  |  '.join(residuals_summary)}"))
+
+    pair_rows = [
+        _fmt_pairwise_row("1. Gauss vs LU Doolittle", t_gauss, t_lu),
+        _fmt_pairwise_row("2. Gauss vs Gauss-Seidel", t_gauss, t_seidel),
+        _fmt_pairwise_row("3. LU Doolittle vs Gauss-Seidel", t_lu, t_seidel),
+    ]
+    t4_body.extend(["", th.bold("  PERBANDINGAN SELISIH HASIL AKHIR ANTAR-METODE")])
+    t4_body.extend(
+        th.table(
+            ["Pasangan Metode", "Selisih Suhu (Delta T)", "Selisih Relatif (%)"],
+            pair_rows,
+            alignments=["<", ">", ">"],
+            indent="  ",
+        )
+    )
+    t4_body.extend(
+        [
+            th.dim("  Catatan : - Gauss dan LU Doolittle merupakan metode langsung presisi 64-bit; selisih"),
+            th.dim("              keduanya hanya pembulatan aritmetika mesin (sekitar 0 s.d. 1e-14 °C)."),
+            th.dim("            - Gauss-Seidel berhenti iteratif pada toleransi 0.0001%, sehingga terdapat"),
+            th.dim("              selisih riil yang terlihat jelas pada digit desimal ke-8 s.d. ke-15."),
+        ]
+    )
+
     if res.get("distribution") is not None:
         d = res["distribution"]
-        lines.extend(
+        t4_body.extend(
             [
                 "",
-                "DISTRIBUSI SUHU KECAMATAN",
-                f"  Simpul / Anchor         : {d['node_count']} simpul ({d['anchor_count']} anchor)",
-                f"  Min / Mean / Max        : {d['temp_min_c']:.2f} / {d['temp_mean_c']:.2f} / {d['temp_max_c']:.2f} °C",
+                th.bold("  Distribusi Suhu Kecamatan"),
+                f"    Simpul / Anchor       : {d['node_count']} simpul ({d['anchor_count']} anchor)",
+                f"    Min / Mean / Max      : {d['temp_min_c']:.2f} / {d['temp_mean_c']:.2f} / {d['temp_max_c']:.2f} °C",
             ]
         )
 
-    lines.extend(["", "OTHER BMKG INFORMATION (Data BMKG, bukan hasil estimasi Laplace)"])
+    t4_body.extend(["", th.bold("  Informasi BMKG Lainnya (Data BMKG, bukan hasil estimasi Laplace)")])
     hu = r.get("bmkg_humidity")
     ws = r.get("bmkg_wind_speed")
     wd = r.get("bmkg_wind_dir")
@@ -800,19 +834,29 @@ def format_location_result(res: dict[str, Any]) -> str:
         for v in (hu, ws, wd, rain, cloud, desc)
     )
     if has_extra:
-        lines.append(
-            f"  Kelembapan: {hu if pd.notna(hu) else '-'}% | Angin: {ws if pd.notna(ws) else '-'} ({wd or '-'}) | "
+        t4_body.append(
+            f"    Kelembapan: {hu if pd.notna(hu) else '-'}% | Angin: {ws if pd.notna(ws) else '-'} ({wd or '-'}) | "
             f"Hujan: {rain if pd.notna(rain) else '-'} | Awan: {cloud if pd.notna(cloud) else '-'}% | {desc or '-'}"
         )
     else:
-        lines.append("  Tidak tersedia untuk titik non-stasiun/non-anchor.")
+        t4_body.append(th.dim("    Tidak tersedia untuk titik non-stasiun/non-anchor."))
 
-    lines.append(sep_eq)
-    lines.append(f"[OK] Result saved: {res['csv_path']}")
+    lines.extend(
+        th.panel(
+            "[TAHAP 4] HASIL AKHIR, GALAT, WAKTU & SELISIH ANTAR-METODE",
+            t4_body,
+            badge="Ringkasan Final",
+            width=width,
+            accent="green",
+        )
+    )
+
+    lines.append("  " + th.badge_ok(f"Result CSV saved      : {format_short_path(res['csv_path'])}"))
     if res.get("distribution_csv_path"):
-        lines.append(f"[OK] District distribution CSV: {res['distribution_csv_path']}")
+        lines.append("  " + th.badge_ok(f"District Dist CSV     : {format_short_path(res['distribution_csv_path'])}"))
     if res.get("distribution_plot_path"):
-        lines.append(f"[OK] District contour PNG: {res['distribution_plot_path']}")
+        lines.append("  " + th.badge_ok(f"District Contour PNG  : {format_short_path(res['distribution_plot_path'])}"))
     if res["is_synthetic"]:
-        lines.append("[PERINGATAN] Estimasi berbasis fixture SYNTHETIC, bukan data BMKG nyata.")
+        lines.append("  " + th.badge_warn("PERINGATAN: Estimasi berbasis fixture SYNTHETIC, bukan data BMKG nyata."))
+    lines.append("")
     return "\n".join(lines)

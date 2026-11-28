@@ -71,3 +71,27 @@ def test_cli_exit_codes_and_subcommands_end_to_end(tmp_path):
 
     exit_hist = cli_main.main(["history", "--out", str(tmp_path)])
     assert exit_hist == config.EXIT_SUCCESS
+
+    # Pastikan format koordinat negatif tanpa tanda '=' tetap diterima argparse
+    exit_coord = cli_main.main(
+        [
+            "locate",
+            "--coord",
+            "-7.67,109.66",
+            "--snapshot",
+            str(FIXTURE_SNAPSHOT_DIR),
+            "--geojson",
+            str(FIXTURE_GEOJSON),
+            "--cell-size",
+            "2000",
+            "--out",
+            str(tmp_path),
+            "--no-color",
+        ]
+    )
+    assert exit_coord == config.EXIT_SUCCESS
+
+    from src.cli_theme import format_human_pct
+
+    assert format_human_pct(0.0) == "0.0000 %"
+    assert format_human_pct(9.435e-08) == "0.000000094 %"

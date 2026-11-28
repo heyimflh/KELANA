@@ -12,6 +12,13 @@ import numpy as np
 
 import config
 from src.cli_menu import run_interactive_menu
+from src.cli_theme import (
+    CliTheme,
+    format_human_pct,
+    format_line_list,
+    format_short_path,
+    set_global_no_color,
+)
 from src.data_fetcher import (
     fetch_bmkg_snapshot,
     validate_adm4_csv,
@@ -79,37 +86,37 @@ def handle_demo1d(args: argparse.Namespace) -> int:
         print(f"[GAGAL] Parameter tidak valid: {exc}", file=sys.stderr)
         return config.EXIT_INVALID_ARGS
 
-    print("=" * 68)
-    print("KELANA — DEMO LAPLACE 1D (Kasus Uji Dasar)")
-    print("=" * 68)
-    print(
-        f"Batas kiri T0 = {report['T_left']} °C | "
-        f"Batas kanan T{report['m'] + 1} = {report['T_right']} °C | "
-        f"Interior m = {report['m']}"
-    )
-    print(f"Solusi Analitik         : {_format_vector(report['x_analytic'])}")
-    print(f"Acuan (numpy.linalg)    : {_format_vector(report['x_ref'])}")
-    print("-" * 68)
-    print(
-        f"{'Metode':<14} {'Solusi':<22} {'Ea':<11} {'Residual':<11} {'Median (ms)':<12} {'Iter'}"
-    )
-    print("-" * 68)
-
+    th = CliTheme(use_color=not getattr(args, "no_color", False), width=96)
     all_converged = True
+    rows: list[list[str]] = []
     for item in report["methods"]:
         res = item["result"]
         if not res.converged:
             all_converged = False
         iter_str = str(res.iterations) if res.iterations is not None else "-"
-        print(
-            f"{item['method']:<14} "
-            f"{_format_vector(res.x):<22} "
-            f"{item['Ea']:<11.2e} "
-            f"{res.residual_inf:<11.2e} "
-            f"{item['time_median_s'] * 1000.0:<12.4f} "
-            f"{iter_str}"
+        rows.append(
+            [
+                str(item["method"]),
+                _format_vector(res.x),
+                format_human_pct(item["Er"] * 100.0),
+                f"{res.residual_inf:.2e}",
+                f"{item['time_median_s'] * 1000.0:.3f} ms",
+                iter_str,
+            ]
         )
-    print("=" * 68)
+
+    body = [
+        f"  Batas Kiri T0        : {report['T_left']} °C   |   Batas Kanan T{report['m'] + 1} : {report['T_right']} °C   |   Interior m = {report['m']}",
+        f"  Solusi Analitik      : {_format_vector(report['x_analytic'])}",
+        f"  Acuan (numpy.linalg) : {_format_vector(report['x_ref'])}",
+        "",
+    ] + th.table(
+        ["Metode", "Solusi (°C)", "Galat Rel (%)", "Residual", "Median Waktu", "Iter"],
+        rows,
+        alignments=["<", "<", ">", ">", ">", ">"],
+        indent="  ",
+    )
+    print(format_line_list([""] + th.panel("KELANA — DEMO LAPLACE 1D (KASUS UJI DASAR)", body, accent="cyan")))
     return config.EXIT_SUCCESS if all_converged else config.EXIT_NUMERICAL_FAILURE
 
 
@@ -144,18 +151,15 @@ def handle_fetch(args: argparse.Namespace) -> int:
         print(f"[GAGAL] Kesalahan pengambilan data BMKG: {exc}", file=sys.stderr)
         return config.EXIT_NETWORK_ERROR
 
-    print("=" * 68)
-    print("KELANA — DATA ACQUISITION (BMKG)")
-    print("=" * 68)
-    print(f"Mode           : {'Offline Snapshot' if offline else 'Live BMKG API'}")
-    print(f"Waktu ambil    : {manifest.get('fetched_at', '-')}")
-    print(f"Sintetis       : {manifest.get('is_synthetic', False)}")
-    print(
-        f"Cakupan ADM4   : {manifest.get('success_count', 0)} sukses / "
-        f"{manifest.get('failure_count', 0)} gagal (total {manifest.get('total_requested', 0)})"
-    )
-    print(f"Atribusi       : {manifest.get('attribution', config.BMKG_ATTRIBUTION)}")
-    print("=" * 68)
+    th = CliTheme(use_color=not getattr(args, "no_color", False), width=96)
+    body = [
+        f"  Mode         : {'Offline Snapshot' if offline else 'Live BMKG API'}",
+        f"  Waktu Ambil  : {manifest.get('fetched_at', '-')}",
+        f"  Sintetis     : {manifest.get('is_synthetic', False)}",
+        f"  Cakupan ADM4 : {manifest.get('success_count', 0)} sukses / {manifest.get('failure_count', 0)} gagal (total {manifest.get('total_requested', 0)})",
+        f"  Atribusi     : {manifest.get('attribution', config.BMKG_ATTRIBUTION)}",
+    ]
+    print(format_line_list([""] + th.panel("KELANA — AKUISISI DATA BMKG", body, badge="Selesai", accent="green")))
     return config.EXIT_SUCCESS
 
 
@@ -175,25 +179,25 @@ def handle_process(args: argparse.Namespace) -> int:
         print(f"[GAGAL] Data tidak valid: {exc}", file=sys.stderr)
         return config.EXIT_EMPTY_OR_INVALID_DATA
 
-    print("=" * 68)
-    print("KELANA — DATA PROCESSING")
-    print("=" * 68)
-    print(f"Snapshot         : {summary['snapshot_manifest']}")
-    print(f"Sintetis         : {summary['is_synthetic']}")
-    print(f"Baris terparsing : {summary['total_parsed_rows']}")
-    print(
-        f"Baris valid      : {summary['valid_rows']} "
-        f"(dibuang: {summary['excluded_count']}, duplikat: {summary['dedup_removed']})"
-    )
-    print(f"Desa unik        : {summary['village_count']}")
-    print(f"CSV suhu         : {summary['temperature_csv']}")
-    print(f"CSV desa         : {summary['villages_csv']}")
-    print("Waktu prakiraan tersedia:")
-    for _, row in summary["available_times"].iterrows():
-        print(f"  - {row['local_datetime']} ({int(row['valid_points'])} titik valid)")
+    th = CliTheme(use_color=not getattr(args, "no_color", False), width=96)
+    t_rows = [
+        [f"{row['local_datetime']} WIB", str(int(row["valid_points"]))]
+        for _, row in summary["available_times"].iterrows()
+    ]
+    body = [
+        f"  Snapshot         : {format_short_path(summary['snapshot_manifest'])}",
+        f"  Sintetis         : {summary['is_synthetic']}",
+        f"  Baris Terparsing : {summary['total_parsed_rows']}",
+        f"  Baris Valid      : {summary['valid_rows']} (dibuang: {summary['excluded_count']}, duplikat: {summary['dedup_removed']})",
+        f"  Desa Unik        : {summary['village_count']}",
+        "  " + th.badge_ok(f"CSV Suhu   : {format_short_path(summary['temperature_csv'])}"),
+        "  " + th.badge_ok(f"CSV Desa   : {format_short_path(summary['villages_csv'])}"),
+        "",
+        th.bold("  Waktu Prakiraan Tersedia:"),
+    ] + th.table(["Waktu Lokal", "Titik Valid"], t_rows, alignments=["<", ">"], indent="  ")
     for warn in summary["warnings"]:
-        print(f"[PERINGATAN] {warn}")
-    print("=" * 68)
+        body.append("  " + th.badge_warn(warn))
+    print(format_line_list([""] + th.panel("KELANA — PEMROSESAN DATA BMKG", body, accent="cyan")))
     return config.EXIT_SUCCESS
 
 
@@ -271,35 +275,44 @@ def handle_map(args: argparse.Namespace) -> int:
     )
     detach_run_file_logger(log_handler)
 
-    print("=" * 68)
-    print("KELANA — REGIONAL TEMPERATURE MAPPING")
-    print("=" * 68)
-    print(f"Run ID         : {run_id}")
-    print(f"Waktu skenario : {result['scenario_time']} WIB")
-    print(
-        f"Resolusi grid  : h = {result['cell_size_m']:.0f} m | Domain V = {stats['domain_nodes_count']} simpul"
-    )
-    print(
-        f"Anchor / Unk   : {stats['anchor_count']} anchor / {stats['unknown_count']} unknown "
-        f"(rasio {stats['anchor_unknown_ratio']:.3f})"
-    )
-    print(
-        f"Jarak snap (m) : min={stats['snap_distance_min_m']:.1f}, "
-        f"rata2={stats['snap_distance_mean_m']:.1f}, maks={stats['snap_distance_max_m']:.1f} "
-        f"(dibuang={stats['dropped_count']})"
-    )
-    print(
-        f"Suhu wilayah   : min={summary['temp_min_c']:.2f} °C | "
-        f"rata2={summary['temp_mean_c']:.2f} °C | maks={summary['temp_max_c']:.2f} °C"
-    )
-    print(f"CSV hasil      : {result['temperature_results_csv']}")
+    th = CliTheme(use_color=not getattr(args, "no_color", False), width=96)
+    m_rows: list[list[str]] = []
+    for m_name, info in result["methods"].items():
+        r_obj = info["result"]
+        m_rows.append(
+            [
+                m_name,
+                f"{info['time_median_s'] * 1000.0:.2f} ms",
+                format_human_pct(info["Er"] * 100.0),
+                f"{r_obj.residual_inf:.2e}",
+                str(r_obj.iterations or "-"),
+            ]
+        )
+
+    body = [
+        f"  Run ID          : {run_id}",
+        f"  Waktu Skenario  : {result['scenario_time']} WIB",
+        f"  Resolusi Grid   : h = {result['cell_size_m']:.0f} m  |  Domain V = {stats['domain_nodes_count']} simpul",
+        f"  Anchor / Unk    : {stats['anchor_count']} anchor / {stats['unknown_count']} unknown (rasio {stats['anchor_unknown_ratio']:.3f})",
+        f"  Jarak Snap (m)  : min={stats['snap_distance_min_m']:.1f}, rata2={stats['snap_distance_mean_m']:.1f}, maks={stats['snap_distance_max_m']:.1f} (dibuang={stats['dropped_count']})",
+        f"  Suhu Wilayah    : min={summary['temp_min_c']:.2f} °C  |  rata2={summary['temp_mean_c']:.2f} °C  |  maks={summary['temp_max_c']:.2f} °C",
+        "",
+    ] + th.table(
+        ["Metode", "Median Waktu", "Galat Rel (%)", "Residual", "Iterasi"],
+        m_rows,
+        alignments=["<", ">", ">", ">", ">"],
+        indent="  ",
+    ) + [
+        "",
+        "  " + th.badge_ok(f"CSV Hasil   : {format_short_path(result['temperature_results_csv'])}"),
+    ]
     if result["contour_plot_path"]:
-        print(f"Peta kontur    : {result['contour_plot_path']}")
-    print(f"Laporan        : {rec['report_path']}")
-    print(f"Atribusi       : {config.BMKG_ATTRIBUTION}")
+        body.append("  " + th.badge_ok(f"Peta Kontur : {format_short_path(result['contour_plot_path'])}"))
+    body.append("  " + th.badge_ok(f"Laporan     : {format_short_path(rec['report_path'])}"))
+    body.append(f"  Atribusi        : {config.BMKG_ATTRIBUTION}")
     if result["is_synthetic"]:
-        print("[PERINGATAN] Hasil ini menggunakan fixture SYNTHETIC, bukan data BMKG nyata.")
-    print("=" * 68)
+        body.append("  " + th.badge_warn("Hasil ini menggunakan fixture SYNTHETIC, bukan data BMKG nyata."))
+    print(format_line_list([""] + th.panel("KELANA — PEMETAAN SUHU REGIONAL", body, badge="Selesai", accent="green")))
     return config.EXIT_SUCCESS
 
 
@@ -362,33 +375,42 @@ def handle_compare(args: argparse.Namespace) -> int:
     )
     detach_run_file_logger(log_handler)
 
-    print("=" * 78)
-    print(f"KELANA — PERBANDINGAN METODE ({args.config_type.upper()} | n={res['unknowns']})")
-    print("=" * 78)
-    print(f"Run ID   : {run_id}")
-    print(f"Skenario : {res['scenario']}")
-    print(
-        f"{'Metode':<14} {'Median (ms)':<13} {'Iter':<8} {'Conv':<7} {'Ea':<11} {'Er':<11} {'Residual'}"
-    )
-    print("-" * 78)
+    th = CliTheme(use_color=not getattr(args, "no_color", False), width=96)
+    cmp_rows: list[list[str]] = []
     for _, row in res["df"].iterrows():
         iter_s = "-" if pd_isna(row["iterations"]) else str(int(row["iterations"]))
-        print(
-            f"{row['method']:<14} "
-            f"{row['time_median_s'] * 1000.0:<13.4f} "
-            f"{iter_s:<8} "
-            f"{str(bool(row['converged'])):<7} "
-            f"{row['Ea']:<11.2e} "
-            f"{row['Er']:<11.2e} "
-            f"{row['residual_inf']:.2e}"
+        er_pct = float(row["Er"]) * 100.0 if not pd_isna(row["Er"]) else None
+        cmp_rows.append(
+            [
+                str(row["method"]),
+                f"{row['time_median_s'] * 1000.0:.3f} ms",
+                iter_s,
+                "Ya" if bool(row["converged"]) else "Tidak",
+                format_human_pct(er_pct) if er_pct is not None else "-",
+                f"{row['residual_inf']:.2e}",
+            ]
         )
-    print("-" * 78)
+
+    body = [
+        f"  Run ID   : {run_id}  |  Skenario : {res['scenario']}  |  Unknown (n) = {res['unknowns']}",
+        "",
+    ] + th.table(
+        ["Metode", "Median Waktu", "Iter", "Konv", "Galat Rel (%)", "Residual"],
+        cmp_rows,
+        alignments=["<", ">", ">", "^", ">", ">"],
+        indent="  ",
+    ) + [""]
     for k, v in res["pairwise"].items():
-        print(f"Selisih {k:<24}: {v:.2e}")
-    print(f"CSV      : {res['csv_path']}")
+        body.append(f"  Selisih {k:<24}: {float(v):.15f} °C")
+    body.append("")
+    body.append("  " + th.badge_ok(f"CSV    : {format_short_path(res['csv_path'])}"))
     if res["plot_path"]:
-        print(f"Grafik   : {res['plot_path']}")
-    print("=" * 78)
+        body.append("  " + th.badge_ok(f"Grafik : {format_short_path(res['plot_path'])}"))
+    print(
+        format_line_list(
+            [""] + th.panel(f"KELANA — PERBANDINGAN METODE ({args.config_type.upper()} | n={res['unknowns']})", body, accent="cyan")
+        )
+    )
     all_conv = bool(res["df"]["converged"].all())
     return config.EXIT_SUCCESS if all_conv else config.EXIT_NUMERICAL_FAILURE
 
@@ -444,42 +466,69 @@ def handle_benchmark(args: argparse.Namespace) -> int:
     )
     detach_run_file_logger(log_handler)
 
-    print("=" * 78)
-    print("KELANA — BENCHMARK & UJI KEKOKOHAN")
-    print("=" * 78)
-    print(f"Run ID                 : {run_id}")
-    print(f"Total baris eksperimen : {len(df)}")
-    print(
-        f"Eksperimen regional    : {'Ya' if res['has_regional'] else 'Tidak (snapshot/geojson belum tersedia)'}"
-    )
-    print(f"Gauss-Seidel 100% conv : {res['all_gs_converged']}")
-    print("-" * 78)
+    th = CliTheme(use_color=not getattr(args, "no_color", False), width=96)
     canon = df[(df["config"] == "canonical") & (df["scenario"] == "synthetic_harmonic")]
+    canon_rows: list[list[str]] = []
     for _, row in canon.iterrows():
         iter_s = "-" if pd_isna(row["iterations"]) else str(int(row["iterations"]))
-        print(
-            f"N={int(row['grid_n_or_h']):<3} (n={int(row['unknowns']):<4}) | "
-            f"{row['method']:<13} | med={row['time_median_s']*1000.0:8.3f} ms | "
-            f"iter={iter_s:<6} | Ea={row['Ea']:.2e} | R={row['residual_inf']:.2e}"
+        er_pct = float(row["Er"]) * 100.0 if not pd_isna(row["Er"]) else None
+        canon_rows.append(
+            [
+                f"N={int(row['grid_n_or_h'])} (n={int(row['unknowns'])})",
+                str(row["method"]),
+                f"{row['time_median_s'] * 1000.0:.2f} ms",
+                iter_s,
+                format_human_pct(er_pct) if er_pct is not None else "-",
+                f"{row['residual_inf']:.2e}",
+            ]
         )
+
+    body = [
+        f"  Run ID                 : {run_id}",
+        f"  Total Baris Eksperimen : {len(df)}  |  Regional: {'Ya' if res['has_regional'] else 'Tidak'}  |  GS 100% Konv: {res['all_gs_converged']}",
+        "",
+        th.bold("  Benchmark Model Kanonik:"),
+    ] + th.table(
+        ["Grid", "Metode", "Median Waktu", "Iter", "Galat Rel (%)", "Residual"],
+        canon_rows,
+        alignments=["<", "<", ">", ">", ">", ">"],
+        indent="  ",
+    )
+
     reg = df[(df["config"] == "regional") & (~df["scenario"].astype(str).str.startswith("lu_multi_time_"))]
     if not reg.empty:
-        print("-" * 78)
+        reg_rows: list[list[str]] = []
         for _, row in reg.iterrows():
             if row["method"] == "skipped":
-                print(f"h={int(row['grid_n_or_h']):<4}m | dilewati ({row['notes']})")
+                reg_rows.append([f"h={int(row['grid_n_or_h'])}m", "skipped", "-", "-", "-", "0 unknown"])
             else:
                 iter_s = "-" if pd_isna(row["iterations"]) else str(int(row["iterations"]))
-                print(
-                    f"h={int(row['grid_n_or_h']):<4}m (n={int(row['unknowns']):<4}) | "
-                    f"{row['method']:<13} | med={row['time_median_s']*1000.0:8.3f} ms | "
-                    f"iter={iter_s:<6} | Ea={row['Ea']:.2e} | R={row['residual_inf']:.2e}"
+                er_pct = float(row["Er"]) * 100.0 if not pd_isna(row["Er"]) else None
+                reg_rows.append(
+                    [
+                        f"h={int(row['grid_n_or_h'])}m (n={int(row['unknowns'])})",
+                        str(row["method"]),
+                        f"{row['time_median_s'] * 1000.0:.2f} ms",
+                        iter_s,
+                        format_human_pct(er_pct) if er_pct is not None else "-",
+                        f"{row['residual_inf']:.2e}",
+                    ]
                 )
-    print("-" * 78)
-    print(f"CSV      : {res['csv_path']}")
+        body.extend(["", th.bold("  Benchmark Model Regional Kebumen:")])
+        body.extend(
+            th.table(
+                ["Resolusi", "Metode", "Median Waktu", "Iter", "Galat Rel (%)", "Residual"],
+                reg_rows,
+                alignments=["<", "<", ">", ">", ">", ">"],
+                indent="  ",
+            )
+        )
+
+    body.append("")
+    body.append("  " + th.badge_ok(f"CSV    : {format_short_path(res['csv_path'])}"))
     if res["plot_path"]:
-        print(f"Grafik   : {res['plot_path']}")
-    print("=" * 78)
+        body.append("  " + th.badge_ok(f"Grafik : {format_short_path(res['plot_path'])}"))
+    print(format_line_list([""] + th.panel("KELANA — BENCHMARK & UJI KEKOKOHAN", body, accent="cyan")))
     return config.EXIT_SUCCESS if res["all_gs_converged"] else config.EXIT_NUMERICAL_FAILURE
 
 
@@ -547,29 +596,45 @@ def handle_validate(args: argparse.Namespace) -> int:
     )
     detach_run_file_logger(log_handler)
 
-    print("=" * 78)
-    print("KELANA — VALIDASI LEAVE-ONE-OUT (MODEL REGIONAL vs BASELINE IDW)")
-    print("=" * 78)
-    print(f"Run ID           : {run_id}")
-    print(
-        f"Waktu skenario   : {s['scenario']} WIB | Metode: {s['method']} | h = {s['cell_size_m']:.0f} m"
-    )
-    print(f"Titik dievaluasi : {s['n_points']} (dilewati: {s['skipped_count']})")
-    print("-" * 78)
-    print(
-        f"Model Laplace 2D -> MAE={s['MAE']:.4f} °C | RMSE={s['RMSE']:.4f} °C | "
-        f"MaxErr={s['max_error']:.4f} °C | Bias={s['bias']:+.4f} °C"
-    )
-    print(
-        f"Baseline IDW     -> MAE={s['MAE_idw']:.4f} °C | RMSE={s['RMSE_idw']:.4f} °C | "
-        f"MaxErr={s['max_error_idw']:.4f} °C | Bias={s['bias_idw']:+.4f} °C"
-    )
-    print("-" * 78)
-    print(f"Keterbatasan     : {s['limitation_statement']}")
-    print(f"Laporan CSV      : {res['csv_path']}")
+    th = CliTheme(use_color=not getattr(args, "no_color", False), width=96)
+    val_rows = [
+        [
+            "Model Laplace 2D",
+            f"{s['MAE']:.4f} °C",
+            f"{s['RMSE']:.4f} °C",
+            f"{s['max_error']:.4f} °C",
+            f"{s['bias']:+.4f} °C",
+        ],
+        [
+            "Baseline IDW",
+            f"{s['MAE_idw']:.4f} °C",
+            f"{s['RMSE_idw']:.4f} °C",
+            f"{s['max_error_idw']:.4f} °C",
+            f"{s['bias_idw']:+.4f} °C",
+        ],
+    ]
+    body = [
+        f"  Run ID           : {run_id}",
+        f"  Waktu Skenario   : {s['scenario']} WIB  |  Metode: {s['method']}  |  h = {s['cell_size_m']:.0f} m",
+        f"  Titik Dievaluasi : {s['n_points']} desa (dilewati: {s['skipped_count']})",
+        "",
+    ] + th.table(
+        ["Pendekatan", "MAE", "RMSE", "Maks Galat", "Bias"],
+        val_rows,
+        alignments=["<", ">", ">", ">", ">"],
+        indent="  ",
+    ) + [
+        "",
+        f"  Keterbatasan     : {s['limitation_statement']}",
+        "  " + th.badge_ok(f"Laporan CSV : {format_short_path(res['csv_path'])}"),
+    ]
     if s["is_synthetic"]:
-        print("[PERINGATAN] Validasi dijalankan pada fixture SYNTHETIC, bukan data BMKG nyata.")
-    print("=" * 78)
+        body.append("  " + th.badge_warn("Validasi dijalankan pada fixture SYNTHETIC, bukan data BMKG nyata."))
+    print(
+        format_line_list(
+            [""] + th.panel("KELANA — VALIDASI LEAVE-ONE-OUT (MODEL REGIONAL vs IDW)", body, badge="Selesai", accent="green")
+        )
+    )
     return config.EXIT_SUCCESS
 
 
@@ -637,13 +702,14 @@ def handle_locate(args: argparse.Namespace) -> int:
         is_synthetic=res["is_synthetic"],
     )
 
-    print(format_location_result(res))
+    print(format_location_result(res, use_color=not getattr(args, "no_color", False)))
     return config.EXIT_SUCCESS if res["record"]["converged"] else config.EXIT_NUMERICAL_FAILURE
 
 
 def handle_history(args: argparse.Namespace) -> int:
     """Menampilkan daftar atau detail riwayat eksekusi KELANA."""
     out_dir: Path = args.out or config.RESULTS_DIR
+    th = CliTheme(use_color=not getattr(args, "no_color", False), width=96)
     if args.show:
         try:
             detail = get_run_detail(args.show, out_dir=out_dir)
@@ -651,39 +717,45 @@ def handle_history(args: argparse.Namespace) -> int:
             print(f"[GAGAL] {exc}", file=sys.stderr)
             return config.EXIT_EMPTY_OR_INVALID_DATA
         meta = detail["meta"]
-        print("=" * 68)
-        print(f"DETAIL RIWAYAT — {detail['run_id']}")
-        print("=" * 68)
-        print(f"Jenis          : {meta['jenis']}")
-        print(f"Waktu eksekusi : {meta['waktu_eksekusi']}")
-        print(f"Waktu skenario : {meta['waktu_skenario']}")
-        print(f"Parameter      : {meta['parameters']}")
-        print(f"Ringkasan      : {meta['summary']}")
-        print("Berkas:")
-        for fp in detail["existing_files"]:
-            print(f" - {fp}")
-        print("=" * 68)
+        body = [
+            f"  Jenis          : {meta['jenis']}",
+            f"  Waktu Eksekusi : {meta['waktu_eksekusi']}",
+            f"  Waktu Skenario : {meta['waktu_skenario']}",
+            f"  Parameter      : {meta['parameters']}",
+            f"  Ringkasan      : {meta['summary']}",
+            "  Berkas         :",
+        ] + [f"    - {format_short_path(fp)}" for fp in detail["existing_files"]]
+        print(format_line_list([""] + th.panel(f"DETAIL RIWAYAT — {detail['run_id']}", body, accent="cyan")))
         return config.EXIT_SUCCESS
 
     df_hist = list_history(out_dir=out_dir)
     loc_files = list_saved_location_results(out_dir=out_dir)
-    print("=" * 78)
-    print("KELANA — RIWAYAT ANALISIS")
-    print("=" * 78)
+    body_h: list[str] = []
     if df_hist.empty:
-        print("Belum ada riwayat run tersimpan.")
+        body_h.append("  Belum ada riwayat run tersimpan.")
     else:
-        for _, row in df_hist.head(20).iterrows():
-            print(
-                f"{row['run_id']:<26} | {row['jenis']:<10} | "
-                f"{row['waktu_skenario']:<19} | {row['ringkasan']}"
+        h_rows = [
+            [
+                str(row["run_id"]),
+                str(row["jenis"]),
+                str(row["waktu_skenario"]),
+                str(row["ringkasan"])[:32],
+            ]
+            for _, row in df_hist.head(20).iterrows()
+        ]
+        body_h.extend(
+            th.table(
+                ["Run ID", "Jenis", "Waktu Skenario", "Ringkasan"],
+                h_rows,
+                alignments=["<", "<", "<", "<"],
+                indent="  ",
             )
+        )
     if loc_files:
-        print("-" * 78)
-        print("Hasil lokasi tersimpan:")
+        body_h.extend(["", th.bold("  Hasil Lokasi Tersimpan:")])
         for lf in loc_files[:10]:
-            print(f" - {lf}")
-    print("=" * 78)
+            body_h.append(f"    - {format_short_path(lf)}")
+    print(format_line_list([""] + th.panel("KELANA — RIWAYAT ANALISIS", body_h, accent="blue")))
     return config.EXIT_SUCCESS
 
 
@@ -784,16 +856,16 @@ def handle_all(args: argparse.Namespace) -> int:
     )
     detach_run_file_logger(log_handler)
 
-    print("=" * 78)
-    print("KELANA — FULL PIPELINE SELESAI")
-    print("=" * 78)
-    print(f"Run ID          : {run_id}")
-    print(f"Waktu skenario  : {map_res['scenario_time']} WIB")
-    print(f"Kontur          : {map_res['contour_plot_path']}")
-    print(f"Grafik performa : {bench_res['plot_path']}")
-    print(f"LOO MAE / RMSE  : {s_val['MAE']:.4f} / {s_val['RMSE']:.4f} °C")
-    print(f"Laporan         : {rec['report_path']}")
-    print("=" * 78)
+    th = CliTheme(use_color=not getattr(args, "no_color", False), width=96)
+    body_all = [
+        f"  Run ID          : {run_id}",
+        f"  Waktu Skenario  : {map_res['scenario_time']} WIB",
+        "  " + th.badge_ok(f"Peta Kontur  : {format_short_path(map_res['contour_plot_path'])}"),
+        "  " + th.badge_ok(f"Grafik Perf  : {format_short_path(bench_res['plot_path'])}"),
+        f"  LOO MAE / RMSE  : {s_val['MAE']:.4f} / {s_val['RMSE']:.4f} °C",
+        "  " + th.badge_ok(f"Laporan      : {format_short_path(rec['report_path'])}"),
+    ]
+    print(format_line_list([""] + th.panel("KELANA — FULL PIPELINE SELESAI", body_all, badge="Selesai", accent="green")))
     return config.EXIT_SUCCESS if bench_res["all_gs_converged"] else config.EXIT_NUMERICAL_FAILURE
 
 
@@ -874,10 +946,30 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def _preprocess_argv(argv: Sequence[str] | None) -> list[str]:
+    """Menggabungkan argumen bernilai negatif (mis. --coord -7.55,109.62) agar tidak dianggap flag."""
+    raw = list(sys.argv[1:] if argv is None else argv)
+    neg_value_flags = {"--coord", "--t-left", "--t-right"}
+    out: list[str] = []
+    i = 0
+    while i < len(raw):
+        tok = raw[i]
+        if tok in neg_value_flags and i + 1 < len(raw):
+            nxt = raw[i + 1]
+            if nxt.startswith("-") and len(nxt) > 1 and (nxt[1].isdigit() or nxt[1] == "."):
+                out.append(f"{tok}={nxt}")
+                i += 2
+                continue
+        out.append(tok)
+        i += 1
+    return out
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     """Entry point utama KELANA CLI."""
     parser = build_parser()
-    args = parser.parse_args(argv)
+    args = parser.parse_args(_preprocess_argv(argv))
+    set_global_no_color(getattr(args, "no_color", False))
 
     try:
         if args.command is None:
