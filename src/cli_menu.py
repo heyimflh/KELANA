@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import time
 from pathlib import Path
 from typing import Any, Callable
 
@@ -10,6 +11,8 @@ import pandas as pd
 import config
 from src.cli_theme import (
     CliTheme,
+    LiveFetchProgress,
+    format_fetch_summary_panel,
     format_human_pct,
     format_line_list,
     format_multi_column_items,
@@ -160,10 +163,26 @@ def _select_data_source_and_time(
         raise BackToPrevious()
 
     if src_choice == "1":
+        raw_dir = base_dir / "data" / "raw"
+        adm4_candidate = base_dir / "data" / "geographic" / "kebumen_adm4.csv"
+        adm4_path = adm4_candidate if adm4_candidate.exists() else config.ADM4_CSV
+        t_start = time.monotonic()
         try:
-            print_fn(th.badge_info("Mengambil data terbaru dari BMKG API (mohon tunggu)..."))
-            fetch_bmkg_snapshot(offline=False)
-            snapshot_path = base_dir / "data" / "raw" / "bmkg_snapshot.json"
+            print_fn("")
+            with LiveFetchProgress(theme=th, print_fn=print_fn) as ui:
+                manifest = fetch_bmkg_snapshot(
+                    adm4_csv=adm4_path,
+                    raw_dir=raw_dir,
+                    offline=False,
+                    progress_cb=ui.handle_event,
+                )
+            elapsed_s = time.monotonic() - t_start
+            _emit(print_fn, [""] + format_fetch_summary_panel(manifest, elapsed_s, th))
+            snapshot_path = raw_dir / "bmkg_snapshot.json"
+        except KeyboardInterrupt:
+            print_fn("")
+            print_fn(th.badge_warn("Pengambilan data live BMKG dibatalkan oleh pengguna."))
+            raise BackToPrevious()
         except Exception as exc:
             print_fn(th.badge_err(f"Tidak dapat mengambil data langsung dari BMKG: {exc}"))
             raise BackToPrevious() from exc

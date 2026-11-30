@@ -232,3 +232,61 @@ def test_fetch_rate_limit_and_retry_with_mock_network(tmp_path):
     assert (tmp_path / "raw" / "bmkg_snapshot.json").exists()
     # Terdapat tidur untuk backoff (1.0s) dan jeda rate limit antar request (>= 1.1s)
     assert any(dt >= 1.1 - 1e-9 for dt in sleep_calls)
+
+
+def test_fetch_skips_permanent_404_without_retry_and_prunes_stale_files(tmp_path):
+    adm4_csv = tmp_path / "adm4.csv"
+    adm4_csv.write_text(
+        "adm4,desa,kecamatan,tipe\n"
+        "33.05.11.2001,Bojongsari,Alian,desa\n"
+        "33.05.01.2001,Argopeni,Ayah,desa\n",
+        encoding="utf-8",
+    )
+    raw_dir = tmp_path / "raw"
+    raw_dir.mkdir()
+    stale_file = raw_dir / "bmkg_33.05.01.2001_19990101_000000.json"
+    stale_file.write_text("{}", encoding="utf-8")
+
+    not_found_resp = MagicMock()
+    not_found_resp.status_code = 404
+    not_found_resp.reason = "Not Found"
+
+    ok_resp = MagicMock()
+    ok_resp.status_code = 200
+    ok_resp.json.return_value = {
+        "lokasi": {"adm4": "33.05.01.2001", "desa": "Argopeni", "kecamatan": "Ayah", "lat": -7.7, "lon": 109.4},
+        "data": [{"cuaca": [[{"local_datetime": "2026-11-26 14:00:00", "t": 27.0}]]}],
+    }
+    ok_resp.raise_for_status.return_value = None
+
+    mock_session = MagicMock()
+    mock_session.headers = {}
+    mock_session.get.side_effect = [not_found_resp, ok_resp]
+
+    events: list[dict] = []
+    clock = {"t": 0.0}
+
+    def fake_sleep(dt: float) -> None:
+        clock["t"] += dt
+
+    manifest = fetch_bmkg_snapshot(
+        adm4_csv=adm4_csv,
+        raw_dir=raw_dir,
+        max_retries=3,
+        session=mock_session,
+        sleep_fn=fake_sleep,
+        monotonic_fn=lambda: clock["t"],
+        progress_cb=events.append,
+        prune_old=True,
+    )
+
+    # 404 tidak boleh di-retry 3x -> total get hanya 2 panggilan (1 untuk 404, 1 untuk 200)
+    assert mock_session.get.call_count == 2
+    assert manifest["success_count"] == 1
+    assert manifest["unavailable_count"] == 1
+    assert manifest["failure_count"] == 0
+    assert manifest["pruned_count"] == 1
+    assert not stale_file.exists()
+    assert manifest["unavailable_adm4"][0]["adm4"] == "33.05.11.2001"
+    assert any(e.get("phase") == "item_done" and e.get("status") == "unavailable" for e in events)
+    assert events[-1]["phase"] == "complete"

@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import logging
 import sys
+import time
 from pathlib import Path
 from typing import Sequence
 
@@ -14,6 +15,8 @@ import config
 from src.cli_menu import run_interactive_menu
 from src.cli_theme import (
     CliTheme,
+    LiveFetchProgress,
+    format_fetch_summary_panel,
     format_human_pct,
     format_line_list,
     format_short_path,
@@ -133,14 +136,29 @@ def handle_fetch(args: argparse.Namespace) -> int:
         return config.EXIT_SUCCESS if report["valid"] else config.EXIT_EMPTY_OR_INVALID_DATA
 
     offline = args.offline or (args.source == "snapshot")
+    use_color = False if getattr(args, "no_color", False) else None
+    th = CliTheme(use_color=use_color, width=96)
+    t_start = time.monotonic()
     try:
-        manifest = fetch_bmkg_snapshot(
-            adm4_csv=adm4_path,
-            raw_dir=args.raw_dir or config.RAW_DATA_DIR,
-            offline=offline,
-            snapshot_path=args.snapshot,
-            timeout_s=config.REQUEST_TIMEOUT_S,
-        )
+        if offline:
+            manifest = fetch_bmkg_snapshot(
+                adm4_csv=adm4_path,
+                raw_dir=args.raw_dir or config.RAW_DATA_DIR,
+                offline=True,
+                snapshot_path=args.snapshot,
+                timeout_s=config.REQUEST_TIMEOUT_S,
+            )
+        else:
+            print("")
+            with LiveFetchProgress(theme=th, print_fn=print) as ui:
+                manifest = fetch_bmkg_snapshot(
+                    adm4_csv=adm4_path,
+                    raw_dir=args.raw_dir or config.RAW_DATA_DIR,
+                    offline=False,
+                    snapshot_path=args.snapshot,
+                    timeout_s=config.REQUEST_TIMEOUT_S,
+                    progress_cb=ui.handle_event,
+                )
     except FileNotFoundError as exc:
         print(f"[GAGAL] {exc}", file=sys.stderr)
         return config.EXIT_EMPTY_OR_INVALID_DATA
@@ -151,15 +169,18 @@ def handle_fetch(args: argparse.Namespace) -> int:
         print(f"[GAGAL] Kesalahan pengambilan data BMKG: {exc}", file=sys.stderr)
         return config.EXIT_NETWORK_ERROR
 
-    th = CliTheme(use_color=not getattr(args, "no_color", False), width=96)
-    body = [
-        f"  Mode         : {'Offline Snapshot' if offline else 'Live BMKG API'}",
-        f"  Waktu Ambil  : {manifest.get('fetched_at', '-')}",
-        f"  Sintetis     : {manifest.get('is_synthetic', False)}",
-        f"  Cakupan ADM4 : {manifest.get('success_count', 0)} sukses / {manifest.get('failure_count', 0)} gagal (total {manifest.get('total_requested', 0)})",
-        f"  Atribusi     : {manifest.get('attribution', config.BMKG_ATTRIBUTION)}",
-    ]
-    print(format_line_list([""] + th.panel("KELANA — AKUISISI DATA BMKG", body, badge="Selesai", accent="green")))
+    elapsed_s = time.monotonic() - t_start
+    if offline:
+        body = [
+            f"  Mode         : Offline Snapshot",
+            f"  Waktu Ambil  : {manifest.get('fetched_at', '-')}",
+            f"  Sintetis     : {manifest.get('is_synthetic', False)}",
+            f"  Cakupan ADM4 : {manifest.get('success_count', 0)} sukses / {manifest.get('unavailable_count', 0)} tidak di BMKG / {manifest.get('failure_count', 0)} gagal (total {manifest.get('total_requested', 0)})",
+            f"  Atribusi     : {manifest.get('attribution', config.BMKG_ATTRIBUTION)}",
+        ]
+        print(format_line_list([""] + th.panel("KELANA — AKUISISI DATA BMKG", body, badge="Selesai", accent="green")))
+    else:
+        print(format_line_list([""] + format_fetch_summary_panel(manifest, elapsed_s, th)))
     return config.EXIT_SUCCESS
 
 

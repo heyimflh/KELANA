@@ -107,6 +107,14 @@ def load_adm4_list(
     return df
 
 
+class PermanentFetchError(RuntimeError):
+    """Error HTTP permanen (seperti 404 Not Found) yang tidak perlu di-retry."""
+
+    def __init__(self, message: str, status_code: int | None = None) -> None:
+        super().__init__(message)
+        self.status_code = status_code
+
+
 def fetch_adm4_weather(
     adm4: str,
     session: requests.Session | None = None,
@@ -115,6 +123,8 @@ def fetch_adm4_weather(
     max_retries: int = config.MAX_RETRIES,
     backoff_factor: float = config.RETRY_BACKOFF_FACTOR,
     sleep_fn: Callable[[float], None] = time.sleep,
+    on_retry: Callable[[int, int, float, Exception], None] | None = None,
+    quiet_logs: bool = False,
 ) -> dict[str, Any]:
     """Mengambil JSON prakiraan cuaca BMKG untuk satu kode ADM4 dengan retry terbatas."""
     owns_session = session is None
@@ -125,21 +135,32 @@ def fetch_adm4_weather(
         for attempt in range(max(1, max_retries)):
             try:
                 resp = sess.get(url, params={"adm4": adm4}, timeout=timeout_s)
-                if resp.status_code == 429 or resp.status_code >= 500:
+                status = int(resp.status_code)
+                if status in (408, 429) or status >= 500:
                     raise requests.HTTPError(
-                        f"HTTP {resp.status_code} dari server BMKG untuk {adm4}",
+                        f"HTTP {status} dari server BMKG untuk {adm4}",
                         response=resp,
+                    )
+                if 400 <= status < 500:
+                    raise PermanentFetchError(
+                        f"HTTP {status} ({resp.reason or 'Client Error'}): kode ADM4 {adm4} tidak tersedia di API BMKG",
+                        status_code=status,
                     )
                 resp.raise_for_status()
                 payload = resp.json()
                 if not isinstance(payload, dict):
                     raise ValueError(f"Respons JSON BMKG bukan objek dict untuk {adm4}.")
                 return payload
+            except PermanentFetchError:
+                raise
             except (requests.RequestException, ValueError) as exc:
                 last_exc = exc
                 if attempt + 1 < max_retries:
                     wait_s = float(backoff_factor) ** attempt
-                    logger.warning(
+                    if on_retry is not None:
+                        on_retry(attempt + 1, max_retries, wait_s, exc)
+                    log_fn = logger.debug if quiet_logs else logger.warning
+                    log_fn(
                         "Gagal fetch ADM4 %s (percobaan %d/%d): %s. Menunggu %.1f dtk...",
                         adm4,
                         attempt + 1,
@@ -208,6 +229,20 @@ def load_snapshot_manifest(snapshot_path: Path | None = None) -> tuple[Path, dic
     return manifest_path, manifest
 
 
+def _prune_stale_snapshot_files(raw_dir: Path, keep_filenames: set[str]) -> int:
+    """Menghapus berkas JSON BMKG lama yang tidak lagi direferensikan oleh manifest baru."""
+    removed = 0
+    for old_file in raw_dir.glob("bmkg_*.json"):
+        if old_file.name == "bmkg_snapshot.json" or old_file.name in keep_filenames:
+            continue
+        try:
+            old_file.unlink()
+            removed += 1
+        except OSError:
+            pass
+    return removed
+
+
 def fetch_bmkg_snapshot(
     adm4_csv: Path = config.ADM4_CSV,
     raw_dir: Path = config.RAW_DATA_DIR,
@@ -220,6 +255,8 @@ def fetch_bmkg_snapshot(
     session: requests.Session | None = None,
     sleep_fn: Callable[[float], None] = time.sleep,
     monotonic_fn: Callable[[], float] = time.monotonic,
+    progress_cb: Callable[[dict[str, Any]], None] | None = None,
+    prune_old: bool = True,
 ) -> dict[str, Any]:
     """Mengambil snapshot data BMKG secara sekuensial dengan rate limit atau memuat snapshot offline."""
     if offline:
@@ -230,30 +267,68 @@ def fetch_bmkg_snapshot(
     effective_delay = max(float(delay_s), config.REQUEST_DELAY_S)
     adm4_df = load_adm4_list(adm4_csv, allow_synthetic=allow_synthetic)
     raw_dir.mkdir(parents=True, exist_ok=True)
+    total_rows = int(len(adm4_df))
 
     fetched_dt = datetime.now(timezone.utc).astimezone()
     fetched_iso = fetched_dt.isoformat()
     ts_tag = fetched_dt.strftime("%Y%m%d_%H%M%S")
 
-    saved_files: list[dict[str, str]] = []
-    failed_adm4: list[dict[str, str]] = []
+    saved_files: list[dict[str, Any]] = []
+    unavailable_adm4: list[dict[str, Any]] = []
+    failed_adm4: list[dict[str, Any]] = []
 
     owns_session = session is None
     sess = session or requests.Session()
+    if hasattr(sess, "headers") and isinstance(sess.headers, dict):
+        sess.headers.setdefault("User-Agent", "KELANA/2.0 (Kebumen Spatial Temperature Estimator)")
+        sess.headers.setdefault("Accept", "application/json")
     last_req_ts: float | None = None
+    quiet_logs = progress_cb is not None
+
+    if progress_cb is not None:
+        progress_cb({"phase": "start", "total": total_rows, "delay_s": effective_delay})
 
     try:
-        for _, row in adm4_df.iterrows():
+        for idx, (_, row) in enumerate(adm4_df.iterrows(), start=1):
             adm4 = str(row["adm4"])
             desa = str(row["desa"])
             kecamatan = str(row["kecamatan"])
             tipe = str(row.get("tipe", ""))
+
+            if progress_cb is not None:
+                progress_cb(
+                    {
+                        "phase": "fetching",
+                        "index": idx,
+                        "total": total_rows,
+                        "adm4": adm4,
+                        "desa": desa,
+                        "kecamatan": kecamatan,
+                    }
+                )
 
             # Patuhi rate limit >= 1.1 detik antar-request secara sekuensial
             if last_req_ts is not None:
                 elapsed = monotonic_fn() - last_req_ts
                 if elapsed < effective_delay:
                     sleep_fn(effective_delay - elapsed)
+
+            def _notify_retry(attempt_num: int, max_att: int, wait_s: float, exc: Exception) -> None:
+                if progress_cb is not None:
+                    progress_cb(
+                        {
+                            "phase": "waiting_retry",
+                            "index": idx,
+                            "total": total_rows,
+                            "adm4": adm4,
+                            "desa": desa,
+                            "kecamatan": kecamatan,
+                            "attempt": attempt_num,
+                            "max_retries": max_att,
+                            "wait_s": wait_s,
+                            "reason": str(exc),
+                        }
+                    )
 
             try:
                 payload = fetch_adm4_weather(
@@ -262,6 +337,8 @@ def fetch_bmkg_snapshot(
                     timeout_s=timeout_s,
                     max_retries=max_retries,
                     sleep_fn=sleep_fn,
+                    on_retry=_notify_retry if progress_cb is not None else None,
+                    quiet_logs=quiet_logs,
                 )
                 last_req_ts = monotonic_fn()
                 fname = f"bmkg_{_sanitize_filename_token(adm4)}_{ts_tag}.json"
@@ -277,9 +354,54 @@ def fetch_bmkg_snapshot(
                         "file": fname,
                     }
                 )
+                if progress_cb is not None:
+                    progress_cb(
+                        {
+                            "phase": "item_done",
+                            "index": idx,
+                            "total": total_rows,
+                            "adm4": adm4,
+                            "desa": desa,
+                            "kecamatan": kecamatan,
+                            "status": "ok",
+                        }
+                    )
+            except PermanentFetchError as exc:
+                last_req_ts = monotonic_fn()
+                log_fn = logger.debug if quiet_logs else logger.info
+                log_fn(
+                    "ADM4 %s (%s, Kec. %s) tidak tersedia di API BMKG (HTTP %s), dilewati.",
+                    adm4,
+                    desa,
+                    kecamatan,
+                    exc.status_code,
+                )
+                unavailable_adm4.append(
+                    {
+                        "adm4": adm4,
+                        "desa": desa,
+                        "kecamatan": kecamatan,
+                        "status_code": exc.status_code,
+                        "reason": str(exc),
+                    }
+                )
+                if progress_cb is not None:
+                    progress_cb(
+                        {
+                            "phase": "item_done",
+                            "index": idx,
+                            "total": total_rows,
+                            "adm4": adm4,
+                            "desa": desa,
+                            "kecamatan": kecamatan,
+                            "status": "unavailable",
+                            "detail": str(exc),
+                        }
+                    )
             except Exception as exc:
                 last_req_ts = monotonic_fn()
-                logger.error("Gagal mengambil ADM4 %s (%s): %s", adm4, desa, exc)
+                log_fn = logger.debug if quiet_logs else logger.error
+                log_fn("Gagal mengambil ADM4 %s (%s): %s", adm4, desa, exc)
                 failed_adm4.append(
                     {
                         "adm4": adm4,
@@ -288,9 +410,27 @@ def fetch_bmkg_snapshot(
                         "error": str(exc),
                     }
                 )
+                if progress_cb is not None:
+                    progress_cb(
+                        {
+                            "phase": "item_done",
+                            "index": idx,
+                            "total": total_rows,
+                            "adm4": adm4,
+                            "desa": desa,
+                            "kecamatan": kecamatan,
+                            "status": "failed",
+                            "detail": str(exc),
+                        }
+                    )
     finally:
         if owns_session:
             sess.close()
+
+    pruned_count = 0
+    if prune_old and len(saved_files) > 0:
+        keep_names = {str(item["file"]) for item in saved_files}
+        pruned_count = _prune_stale_snapshot_files(raw_dir, keep_names)
 
     manifest = {
         "fetched_at": fetched_iso,
@@ -298,15 +438,28 @@ def fetch_bmkg_snapshot(
         "attribution": config.BMKG_ATTRIBUTION,
         "is_synthetic": False,
         "adm4_csv": str(adm4_csv),
-        "total_requested": int(len(adm4_df)),
+        "total_requested": total_rows,
         "success_count": len(saved_files),
+        "unavailable_count": len(unavailable_adm4),
         "failure_count": len(failed_adm4),
+        "pruned_count": pruned_count,
+        "unavailable_adm4": unavailable_adm4,
         "failed_adm4": failed_adm4,
         "files": saved_files,
     }
     manifest_path = raw_dir / "bmkg_snapshot.json"
     with manifest_path.open("w", encoding="utf-8") as fh:
         json.dump(manifest, fh, ensure_ascii=False, indent=2)
+
+    if progress_cb is not None:
+        progress_cb(
+            {
+                "phase": "complete",
+                "total": total_rows,
+                "pruned_count": pruned_count,
+                "manifest": manifest,
+            }
+        )
 
     if len(saved_files) == 0:
         raise RuntimeError(
